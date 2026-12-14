@@ -1,0 +1,1186 @@
+
+BLOOD DONATION MANAGEMENT SYSTEM
+
+INITIAL RELATIONAL SCHEMA
+
+
+1. Blood_Bank
+
+Blood_Bank(
+    Bank_ID PK,
+    Name,
+    Address,
+    Phone
+)
+
+
+2. Donor
+
+Donor(
+    Donor_ID PK,
+    Name,
+    DOB,
+    Gender,
+    Phone,
+    Blood_Group
+)
+
+
+3. Donation
+
+Donation(
+    Donation_ID PK,
+    Donation_Date,
+    Quantity,
+    Donor_ID FK
+)
+
+
+4. Blood_Unit
+
+Blood_Unit(
+    Unit_ID PK,
+    Blood_Group,
+    Collection_Date,
+    Expiry_Date,
+    Status,
+    Donation_ID FK,
+    Bank_ID FK
+)
+
+
+5. Transfusion
+
+Transfusion(
+    Transfusion_ID PK,
+    Transfusion_Date,
+    Quantity,
+    Unit_ID FK,
+    Recipient_ID FK,
+    Request_ID FK
+)
+
+
+6. Recipient
+
+Recipient(
+    Recipient_ID PK,
+    Name,
+    Phone,
+    Blood_Group
+)
+
+
+7. Blood_Test
+
+Blood_Test(
+    Test_ID PK,
+    Test_Date,
+    Test_Type,
+    Result,
+    Unit_ID FK,
+    Staff_ID FK
+)
+
+
+8. Staff
+
+Staff(
+    Staff_ID PK,
+    Name,
+    Phone,
+    Role,
+    Supervisor_ID FK
+)
+
+
+9. Blood_Request
+
+Blood_Request(
+    Request_ID PK,
+    Request_Date,
+    Status,
+    Quantity,
+    Blood_Group,
+    Recipient_ID FK,
+    Hospital_ID FK
+)
+
+
+10. Hospital
+
+Hospital(
+    Hospital_ID PK,
+    Hospital_Name,
+    Address,
+    Phone
+)
+
+
+SPECIALIZATION TABLES
+
+
+11. Voluntary_Donor
+
+Voluntary_Donor(
+    Donor_ID PK, FK,
+    Volunteer_ID
+)
+
+
+12. Replacement_Donor
+
+Replacement_Donor(
+    Donor_ID PK, FK,
+    Ref_Document
+)
+
+
+13. Nurse
+
+Nurse(
+    Staff_ID PK, FK,
+    Qualification
+)
+
+
+14. Lab_Technician
+
+Lab_Technician(
+    Staff_ID PK, FK,
+    Lab_Specialty
+)
+
+
+15. Manager
+
+Manager(
+    Staff_ID PK, FK,
+    Department
+)
+
+
+TERNARY RELATIONSHIP
+
+
+16. Allocates
+
+Allocates(
+    Staff_ID PK, FK,
+    Request_ID PK, FK,
+    Unit_ID PK, FK
+)
+
+
+
+
+
+
+
+FUNCTIONAL DEPENDENCIES
+=======================
+
+1. Blood_Bank
+Bank_ID → Name, Address, Phone
+
+
+2. Donor
+Donor_ID → Name, DOB, Gender, Phone, Blood_Group
+
+
+3. Donation
+Donation_ID → Donation_Date, Quantity, Donor_ID
+
+
+4. Blood_Unit
+Unit_ID → Blood_Group, Collection_Date,
+          Expiry_Date, Status, Donation_ID, Bank_ID
+
+
+5. Transfusion
+Transfusion_ID → Transfusion_Date, Quantity,
+                 Unit_ID, Recipient_ID, Request_ID
+
+
+6. Recipient
+Recipient_ID → Name, Phone, Blood_Group
+
+
+7. Blood_Test
+Test_ID → Test_Date, Test_Type, Result,
+          Unit_ID, Staff_ID
+
+
+8. Staff
+Staff_ID → Name, Phone, Role, Supervisor_ID
+
+
+9. Blood_Request
+Request_ID → Request_Date, Status, Quantity,
+             Blood_Group, Recipient_ID, Hospital_ID
+
+
+10. Hospital
+Hospital_ID → Hospital_Name, Address, Phone
+
+
+SPECIALIZATION TABLES
+=====================
+
+11. Voluntary_Donor
+Donor_ID → Volunteer_ID
+
+
+12. Replacement_Donor
+Donor_ID → Ref_Document
+
+
+13. Nurse
+Staff_ID → Qualification
+
+
+14. Lab_Technician
+Staff_ID → Lab_Specialty
+
+
+15. Manager
+Staff_ID → Department
+
+
+TERNARY RELATIONSHIP
+====================
+
+16. Allocates
+(Staff_ID, Request_ID, Unit_ID)
+→ No additional non-key attributes
+
+
+
+
+
+Problems Identified in UNF:
+
+1. Multiple Values:
+   Some cells contain more than one phone number, donation ID,
+   request ID, or blood unit ID.
+
+2. Data Redundancy:
+   Donor, staff, recipient, and hospital information is repeated.
+
+3. Update Anomaly:
+   Updating repeated information in multiple rows may cause
+   inconsistent data.
+
+4. Insertion Anomaly:
+   Some information cannot be inserted independently without
+   inserting unrelated information.
+
+5. Deletion Anomaly:
+   Deleting a record may accidentally remove other useful
+   information.
+
+Conclusion:
+The initial tables contain repeating groups, multiple values,
+and redundant data. Therefore, they need to be transformed into
+First Normal Form (1NF) and then further normalized.
+
+
+
+
+
+
+
+
+
+
+
+
+# BLOOD DONATION MANAGEMENT SYSTEM
+# NORMALIZATION ASSIGNMENT
+## UNF, 1NF AND 2NF
+
+---
+
+# PART 1: UNNORMALIZED FORM (UNF)
+
+The initial relations are prepared with dummy data containing multiple values, repeating groups, duplicate information and data redundancy. These problems will be addressed through normalization.
+
+## 1. Donor_UNF
+
+| Donor_ID | Donor_Name | Phone_Numbers | Blood_Group | Donation_IDs |
+|---|---|---|---|---|
+| D001 | Ali Ahmed | 0300-1111111, 0311-2222222 | A+ | DN01, DN02 |
+| D002 | Sara Khan | 0322-3333333 | B+ | DN03 |
+| D003 | Ahmed Raza | 0301-4444444, 0302-5555555 | O+ | DN04 |
+| D001 | Ali Ahmed | 0300-1111111, 0311-2222222 | A+ | DN01, DN02 |
+
+**Problems:**
+- Multiple phone numbers in one cell.
+- Multiple Donation IDs in one cell.
+- Repeated donor information.
+
+## 2. Staff_UNF
+
+| Staff_ID | Staff_Name | Role | Phone_Numbers | Assigned_Requests |
+|---|---|---|---|---|
+| S001 | Ayesha Noor | Nurse | 0300-5551111, 0312-5551111 | BR01, BR02 |
+| S002 | Hamza Ali | Lab Technician | 0311-6662222 | BR01 |
+| S003 | Usman Tariq | Manager | 0321-7773333, 0308-7773333 | BR02 |
+| S001 | Ayesha Noor | Nurse | 0300-5551111, 0312-5551111 | BR01, BR02 |
+
+**Problems:**
+- Multiple phone numbers in one cell.
+- Multiple request IDs in one cell.
+- Repeated staff information.
+
+## 3. Blood_Unit_UNF
+
+| Unit_ID | Blood_Group | Collection_Date | Expiry_Date | Status | Donor_ID | Donor_Name | Bank_ID | Bank_Name |
+|---|---|---|---|---|---|---|---|---|
+| U001 | A+ | 10-01-2026 | 10-02-2026 | Available | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U002 | A+ | 15-01-2026 | 15-02-2026 | Available | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U003 | B+ | 20-01-2026 | 20-02-2026 | Reserved | D002 | Sara Khan | B001 | City Blood Bank |
+| U004 | O+ | 25-01-2026 | 25-02-2026 | Available | D003 | Ahmed Raza | B002 | Hope Blood Bank |
+
+**Problems:**
+- Donor information is repeated.
+- Blood bank information is repeated.
+- Updating donor or bank information requires multiple updates.
+
+## 4. Blood_Request_UNF
+
+| Request_ID | Request_Date | Recipient_ID | Recipient_Name | Blood_Group | Quantity | Hospital_ID | Hospital_Name | Allocated_Units |
+|---|---|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | R001 | Fatima Noor | A+ | 2 units | H001 | City Hospital | U001, U002 |
+| BR02 | 03-02-2026 | R002 | Bilal Ahmed | B+ | 1 unit | H001 | City Hospital | U003 |
+| BR03 | 05-02-2026 | R003 | Zain Ali | O+ | 1 unit | H002 | General Hospital | U004 |
+| BR01 | 01-02-2026 | R001 | Fatima Noor | A+ | 2 units | H001 | City Hospital | U001, U002 |
+
+**Problems:**
+- Multiple blood unit IDs in one cell.
+- Recipient information is repeated.
+- Hospital information is repeated.
+- BR01 is duplicated.
+
+---
+
+## Problems Identified in UNF
+
+1. Multiple Values: Some cells contain multiple phone numbers, donation IDs, request IDs or blood unit IDs.
+2. Data Redundancy: Donor, staff, recipient and hospital information is repeated.
+3. Update Anomaly: Updating repeated information in multiple rows may cause inconsistencies.
+4. Insertion Anomaly: Some information cannot be inserted independently without inserting unrelated information.
+5. Deletion Anomaly: Deleting a record may accidentally remove other useful information.
+
+---
+
+# PART 2: FIRST NORMAL FORM (1NF)
+
+**Definition:** A relation is in 1NF if every cell contains a single atomic value and there are no repeating groups.
+
+## 1. Donor Relations
+
+### Table 1: Donor
+
+| Donor_ID (PK) | Donor_Name | Blood_Group |
+|---|---|---|
+| D001 | Ali Ahmed | A+ |
+| D002 | Sara Khan | B+ |
+| D003 | Ahmed Raza | O+ |
+
+### Table 2: Donor_Phone
+
+| Donor_ID (PK, FK) | Phone_No (PK) |
+|---|---|
+| D001 | 0300-1111111 |
+| D001 | 0311-2222222 |
+| D002 | 0322-3333333 |
+| D003 | 0301-4444444 |
+| D003 | 0302-5555555 |
+
+### Table 3: Donor_Donation
+
+| Donor_ID (PK, FK) | Donation_ID (PK) |
+|---|---|
+| D001 | DN01 |
+| D001 | DN02 |
+| D002 | DN03 |
+| D003 | DN04 |
+
+## 2. Staff Relations
+
+### Table 1: Staff
+
+| Staff_ID (PK) | Staff_Name | Role |
+|---|---|---|
+| S001 | Ayesha Noor | Nurse |
+| S002 | Hamza Ali | Lab Technician |
+| S003 | Usman Tariq | Manager |
+
+### Table 2: Staff_Phone
+
+| Staff_ID (PK, FK) | Phone_No (PK) |
+|---|---|
+| S001 | 0300-5551111 |
+| S001 | 0312-5551111 |
+| S002 | 0311-6662222 |
+| S003 | 0321-7773333 |
+| S003 | 0308-7773333 |
+
+### Table 3: Staff_Request
+
+| Staff_ID (PK, FK) | Request_ID (PK, FK) |
+|---|---|
+| S001 | BR01 |
+| S001 | BR02 |
+| S002 | BR01 |
+| S003 | BR02 |
+
+## 3. Blood Unit Relation
+
+### Table: Blood_Unit
+
+| Unit_ID (PK) | Blood_Group | Collection_Date | Expiry_Date | Status | Donor_ID | Donor_Name | Bank_ID | Bank_Name |
+|---|---|---|---|---|---|---|---|---|
+| U001 | A+ | 10-01-2026 | 10-02-2026 | Available | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U002 | A+ | 15-01-2026 | 15-02-2026 | Available | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U003 | B+ | 20-01-2026 | 20-02-2026 | Reserved | D002 | Sara Khan | B001 | City Blood Bank |
+| U004 | O+ | 25-01-2026 | 25-02-2026 | Available | D003 | Ahmed Raza | B002 | Hope Blood Bank |
+
+## 4. Blood Request Relations
+
+### Table 1: Blood_Request
+
+| Request_ID (PK) | Request_Date | Recipient_ID | Recipient_Name | Blood_Group | Quantity | Hospital_ID | Hospital_Name |
+|---|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | R001 | Fatima Noor | A+ | 2 units | H001 | City Hospital |
+| BR02 | 03-02-2026 | R002 | Bilal Ahmed | B+ | 1 unit | H001 | City Hospital |
+| BR03 | 05-02-2026 | R003 | Zain Ali | O+ | 1 unit | H002 | General Hospital |
+
+### Table 2: Request_Allocated_Unit
+
+| Request_ID (PK, FK) | Unit_ID (PK, FK) |
+|---|---|
+| BR01 | U001 |
+| BR01 | U002 |
+| BR02 | U003 |
+| BR03 | U004 |
+
+### 1NF Conclusion
+
+All relations satisfy 1NF because every cell contains a single atomic value and repeating groups have been separated into individual relations.
+
+Repeated information may still exist, but repetition alone does not violate 1NF.
+
+---
+
+# PART 3: SECOND NORMAL FORM (2NF)
+
+**Definition:** A relation is in 2NF if it is already in 1NF and contains no partial dependencies.
+
+A partial dependency occurs when a non-key attribute depends on only a part of a composite primary key rather than the complete primary key.
+
+## Example of Partial Dependency
+
+Consider the following relation:
+
+### Donation_Record
+
+| Donor_ID (PK) | Donation_ID (PK) | Donor_Name | Donation_Date |
+|---|---|---|---|
+| D001 | DN01 | Ali | 10-01-2026 |
+| D001 | DN02 | Ali | 15-02-2026 |
+| D002 | DN03 | Sara | 20-02-2026 |
+
+Composite Primary Key: (Donor_ID, Donation_ID)
+
+Functional Dependencies:
+
+- Donor_ID → Donor_Name
+- Donation_ID → Donation_Date
+
+Both non-key attributes depend on only part of the composite primary key. Therefore, partial dependencies exist.
+
+### Decomposition
+
+**Table 1: Donor**
+
+| Donor_ID (PK) | Donor_Name |
+|---|---|
+| D001 | Ali |
+| D002 | Sara |
+
+**Table 2: Donation**
+
+| Donation_ID (PK) | Donation_Date |
+|---|---|
+| DN01 | 10-01-2026 |
+| DN02 | 15-02-2026 |
+| DN03 | 20-02-2026 |
+
+**Table 3: Donor_Donation**
+
+| Donor_ID (PK, FK) | Donation_ID (PK, FK) |
+|---|---|
+| D001 | DN01 |
+| D001 | DN02 |
+| D002 | DN03 |
+
+The partial dependencies have been removed.
+
+## 2NF Analysis of Our Relations
+
+| Relation | Primary Key | Partial Dependency | Result |
+|---|---|---|---|
+| Donor | Donor_ID | No | 2NF |
+| Donor_Phone | Donor_ID, Phone_No | No non-key attributes | 2NF |
+| Donor_Donation | Donor_ID, Donation_ID | No non-key attributes | 2NF |
+| Staff | Staff_ID | No | 2NF |
+| Staff_Phone | Staff_ID, Phone_No | No non-key attributes | 2NF |
+| Staff_Request | Staff_ID, Request_ID | No non-key attributes | 2NF |
+| Blood_Unit | Unit_ID | No | 2NF |
+| Blood_Request | Request_ID | No | 2NF |
+| Request_Allocated_Unit | Request_ID, Unit_ID | No non-key attributes | 2NF |
+
+### 2NF Conclusion
+
+All nine relations obtained after 1NF were examined for partial dependencies.
+
+Relations with single-column primary keys cannot contain partial dependencies. Relations with composite primary keys were also checked, and no non-key attributes depended on only part of their composite keys.
+
+Therefore, all nine relations already satisfy 2NF, and no additional decomposition was required.
+
+---
+
+# CURRENT NORMALIZATION STATUS
+
+| Normal Form | Status |
+|---|---|
+| UNF | Initial relations prepared |
+| 1NF | Completed |
+| 2NF | Completed |
+| 3NF | Pending |
+| BCNF | Pending |
+
+**Note:** The functional dependencies and decompositions in the next stages will be examined to ensure that the final relations are suitable for implementation in the Blood Donation Management System.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# BLOOD DONATION MANAGEMENT SYSTEM
+# NORMALIZATION ASSIGNMENT
+## UNF, 1NF, 2NF, 3NF, BCNF AND 4NF
+
+## Introduction
+
+The purpose of normalization is to organize the database, reduce unnecessary data redundancy, and prevent insertion, deletion, and update anomalies.
+
+This assignment covers four areas of the Blood Donation Management System: Donor, Staff, Blood Unit, and Blood Request. Dummy data is initially used to demonstrate repeating groups and redundancy. The relations are then examined through different normal forms.
+
+---
+
+# PART 1: UNNORMALIZED FORM (UNF)
+
+In UNF, data may contain multiple values in a single cell, repeating groups, and duplicated information.
+
+## 1. Donor_UNF
+
+| Donor_ID | Donor_Name | DOB | Gender | Blood_Group | Phone_Numbers | Donation_IDs |
+|---|---|---|---|---|---|---|
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0300-1111111, 0311-2222222 | DN01, DN02 |
+| D002 | Sara Khan | 08-09-2001 | Female | B+ | 0322-3333333 | DN03 |
+| D003 | Ahmed Raza | 15-03-1999 | Male | O+ | 0301-4444444, 0302-5555555 | DN04 |
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0300-1111111, 0311-2222222 | DN01, DN02 |
+
+**Problems:**
+- Multiple phone numbers in one cell.
+- Multiple Donation IDs in one cell.
+- Repeated donor information.
+- Duplicate donor record.
+
+## 2. Staff_UNF
+
+| Staff_ID | Staff_Name | Role | Phone_Numbers | Assigned_Allocations |
+|---|---|---|---|---|
+| S001 | Ayesha Noor | Nurse | 0300-5551111, 0312-5551111 | (BR01,U001), (BR02,U002) |
+| S002 | Hamza Ali | Lab Technician | 0311-6662222 | (BR01,U001) |
+| S003 | Usman Tariq | Manager | 0321-7773333, 0308-7773333 | (BR02,U003) |
+| S001 | Ayesha Noor | Nurse | 0300-5551111, 0312-5551111 | (BR01,U001), (BR02,U002) |
+
+**Problems:**
+- Multiple phone numbers in one cell.
+- Multiple allocation records in one cell.
+- Repeated staff information.
+- Duplicate staff record.
+
+## 3. Blood_Unit_UNF
+
+| Unit_ID | Blood_Group | Collection_Date | Expiry_Date | Status | Donation_ID | Donor_ID | Donor_Name | Bank_ID | Bank_Name |
+|---|---|---|---|---|---|---|---|---|---|
+| U001 | A+ | 10-01-2026 | 10-02-2026 | Available | DN01 | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U002 | A+ | 15-01-2026 | 15-02-2026 | Available | DN02 | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U003 | B+ | 20-01-2026 | 20-02-2026 | Reserved | DN03 | D002 | Sara Khan | B001 | City Blood Bank |
+| U004 | O+ | 25-01-2026 | 25-02-2026 | Available | DN04 | D003 | Ahmed Raza | B002 | Hope Blood Bank |
+
+**Problems:**
+- Donor information is repeated.
+- Blood bank information is repeated.
+- Donor and bank names are stored alongside their IDs.
+- Updating repeated information may cause inconsistencies.
+
+## 4. Blood_Request_UNF
+
+| Request_ID | Request_Date | Status | Quantity | Blood_Group | Recipient_ID | Recipient_Name | Hospital_ID | Hospital_Name | Allocated_Units |
+|---|---|---|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | Fatima Noor | H001 | City Hospital | U001, U002 |
+| BR02 | 03-02-2026 | Approved | 1 unit | B+ | R002 | Bilal Ahmed | H001 | City Hospital | U003 |
+| BR03 | 05-02-2026 | Fulfilled | 1 unit | O+ | R003 | Zain Ali | H002 | General Hospital | U004 |
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | Fatima Noor | H001 | City Hospital | U001, U002 |
+
+**Problems:**
+- Multiple Unit IDs in one cell.
+- Recipient information is repeated.
+- Hospital information is repeated.
+- Duplicate request record.
+
+---
+
+# PART 2: FIRST NORMAL FORM (1NF)
+
+**Definition:** A relation is in 1NF if every cell contains a single atomic value and there are no repeating groups.
+
+In this stage, multiple values are separated into individual rows. Duplicate records are removed.
+
+## 1. Donor in 1NF
+
+### Donor_Activity_1NF
+
+| Donor_ID | Donor_Name | DOB | Gender | Blood_Group | Phone_No | Donation_ID |
+|---|---|---|---|---|---|---|
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0300-1111111 | DN01 |
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0311-2222222 | DN01 |
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0300-1111111 | DN02 |
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ | 0311-2222222 | DN02 |
+| D002 | Sara Khan | 08-09-2001 | Female | B+ | 0322-3333333 | DN03 |
+| D003 | Ahmed Raza | 15-03-1999 | Male | O+ | 0301-4444444 | DN04 |
+| D003 | Ahmed Raza | 15-03-1999 | Male | O+ | 0302-5555555 | DN04 |
+
+Composite Primary Key: (Donor_ID, Phone_No, Donation_ID)
+
+## 2. Staff in 1NF
+
+### Staff_Activity_1NF
+
+| Staff_ID | Staff_Name | Role | Phone_No | Request_ID | Unit_ID |
+|---|---|---|---|---|---|
+| S001 | Ayesha Noor | Nurse | 0300-5551111 | BR01 | U001 |
+| S001 | Ayesha Noor | Nurse | 0312-5551111 | BR01 | U001 |
+| S001 | Ayesha Noor | Nurse | 0300-5551111 | BR02 | U002 |
+| S001 | Ayesha Noor | Nurse | 0312-5551111 | BR02 | U002 |
+| S002 | Hamza Ali | Lab Technician | 0311-6662222 | BR01 | U001 |
+| S003 | Usman Tariq | Manager | 0321-7773333 | BR02 | U003 |
+| S003 | Usman Tariq | Manager | 0308-7773333 | BR02 | U003 |
+
+Composite Primary Key: (Staff_ID, Phone_No, Request_ID, Unit_ID)
+
+## 3. Blood Unit in 1NF
+
+### Blood_Unit_1NF
+
+| Unit_ID (PK) | Blood_Group | Collection_Date | Expiry_Date | Status | Donation_ID | Donor_ID | Donor_Name | Bank_ID | Bank_Name |
+|---|---|---|---|---|---|---|---|---|---|
+| U001 | A+ | 10-01-2026 | 10-02-2026 | Available | DN01 | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U002 | A+ | 15-01-2026 | 15-02-2026 | Available | DN02 | D001 | Ali Ahmed | B001 | City Blood Bank |
+| U003 | B+ | 20-01-2026 | 20-02-2026 | Reserved | DN03 | D002 | Sara Khan | B001 | City Blood Bank |
+| U004 | O+ | 25-01-2026 | 25-02-2026 | Available | DN04 | D003 | Ahmed Raza | B002 | Hope Blood Bank |
+
+## 4. Blood Request in 1NF
+
+### Blood_Request_1NF
+
+| Request_ID | Request_Date | Status | Quantity | Blood_Group | Recipient_ID | Recipient_Name | Hospital_ID | Hospital_Name | Staff_ID | Unit_ID |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | Fatima Noor | H001 | City Hospital | S001 | U001 |
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | Fatima Noor | H001 | City Hospital | S001 | U002 |
+| BR02 | 03-02-2026 | Approved | 1 unit | B+ | R002 | Bilal Ahmed | H001 | City Hospital | S003 | U003 |
+| BR03 | 05-02-2026 | Fulfilled | 1 unit | O+ | R003 | Zain Ali | H002 | General Hospital | S001 | U004 |
+
+Composite Primary Key: (Request_ID, Staff_ID, Unit_ID)
+
+**Note:** The Staff_ID and Unit_ID columns in this example represent the ternary allocation relationship. They must be retained together in the `Allocates` relation.
+
+### 1NF Conclusion
+
+All cells now contain atomic values. Repeating groups have been expanded into individual rows. However, repeated information and partial or transitive dependencies may still exist.
+
+---
+
+# PART 3: SECOND NORMAL FORM (2NF)
+
+**Definition:** A relation is in 2NF if it is already in 1NF and has no partial dependencies.
+
+A partial dependency occurs when a non-key attribute depends on only part of a composite primary key.
+
+## 1. Donor: Partial Dependency
+
+In `Donor_Activity_1NF`, the primary key is:
+
+(Donor_ID, Phone_No, Donation_ID)
+
+Functional dependencies:
+
+- Donor_ID → Donor_Name, DOB, Gender, Blood_Group
+- Donation_ID → Donation_Date, Quantity, Donor_ID
+
+Donor details depend only on Donor_ID, not on the complete composite key.
+
+### Decomposition
+
+**Donor**
+
+| Donor_ID (PK) | Donor_Name | DOB | Gender | Blood_Group |
+|---|---|---|---|---|
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ |
+| D002 | Sara Khan | 08-09-2001 | Female | B+ |
+| D003 | Ahmed Raza | 15-03-1999 | Male | O+ |
+
+The phone and donation information will be separated further when handling multivalued dependencies in 4NF.
+
+## 2. Staff: Partial Dependency
+
+In `Staff_Activity_1NF`, the primary key is:
+
+(Staff_ID, Phone_No, Request_ID, Unit_ID)
+
+Functional dependency:
+
+- Staff_ID → Staff_Name, Role
+
+Staff details depend only on Staff_ID.
+
+### Decomposition
+
+**Staff**
+
+| Staff_ID (PK) | Staff_Name | Role |
+|---|---|---|
+| S001 | Ayesha Noor | Nurse |
+| S002 | Hamza Ali | Lab Technician |
+| S003 | Usman Tariq | Manager |
+
+Phone numbers and allocations will be separated in 4NF.
+
+## 3. Blood Unit: 2NF
+
+Primary Key: Unit_ID
+
+Functional dependency:
+
+Unit_ID → Blood_Group, Collection_Date, Expiry_Date, Status, Donation_ID, Donor_ID, Donor_Name, Bank_ID, Bank_Name
+
+Since the primary key contains only one attribute, there can be no partial dependency.
+
+Therefore, Blood_Unit_1NF satisfies 2NF.
+
+## 4. Blood Request: Partial Dependency
+
+In `Blood_Request_1NF`, the primary key is:
+
+(Request_ID, Staff_ID, Unit_ID)
+
+Functional dependency:
+
+Request_ID → Request_Date, Status, Quantity, Blood_Group, Recipient_ID, Recipient_Name, Hospital_ID, Hospital_Name
+
+Request details depend only on Request_ID, not on the complete composite key.
+
+### Decomposition
+
+**Blood_Request**
+
+| Request_ID (PK) | Request_Date | Status | Quantity | Blood_Group | Recipient_ID | Recipient_Name | Hospital_ID | Hospital_Name |
+|---|---|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | Fatima Noor | H001 | City Hospital |
+| BR02 | 03-02-2026 | Approved | 1 unit | B+ | R002 | Bilal Ahmed | H001 | City Hospital |
+| BR03 | 05-02-2026 | Fulfilled | 1 unit | O+ | R003 | Zain Ali | H002 | General Hospital |
+
+The allocation relationship will be maintained separately as `Allocates(Staff_ID, Request_ID, Unit_ID)`.
+
+### 2NF Conclusion
+
+Partial dependencies have been identified and removed from the relations that contain composite keys. Relations with single-attribute primary keys do not have partial dependencies.
+
+---
+
+# PART 4: THIRD NORMAL FORM (3NF)
+
+**Definition:** A relation is in 3NF if it is already in 2NF and has no transitive dependencies of non-key attributes on a primary key.
+
+A transitive dependency occurs when a non-key attribute depends on another non-key attribute instead of depending directly on the primary key.
+
+## 1. Donor
+
+The Donor relation contains donor information determined by Donor_ID.
+
+Donor_ID → Donor_Name, DOB, Gender, Blood_Group
+
+There is no additional transitive dependency in the given functional dependencies.
+
+## 2. Staff
+
+Staff_ID → Staff_Name, Role, Supervisor_ID
+
+There is no additional transitive dependency in the given functional dependencies.
+
+## 3. Blood Unit
+
+In the combined Blood_Unit_1NF relation:
+
+- Unit_ID → Donation_ID, Bank_ID, other unit attributes
+- Donation_ID → Donor_ID
+- Donor_ID → Donor_Name
+- Bank_ID → Bank_Name
+
+This means donor and bank names are determined through their IDs, not directly by Unit_ID.
+
+### Decomposition
+
+**Blood_Unit**
+
+| Unit_ID (PK) | Blood_Group | Collection_Date | Expiry_Date | Status | Donation_ID (FK) | Bank_ID (FK) |
+|---|---|---|---|---|---|---|
+| U001 | A+ | 10-01-2026 | 10-02-2026 | Available | DN01 | B001 |
+| U002 | A+ | 15-01-2026 | 15-02-2026 | Available | DN02 | B001 |
+| U003 | B+ | 20-01-2026 | 20-02-2026 | Reserved | DN03 | B001 |
+| U004 | O+ | 25-01-2026 | 25-02-2026 | Available | DN04 | B002 |
+
+**Donation**
+
+| Donation_ID (PK) | Donation_Date | Quantity | Donor_ID (FK) |
+|---|---|---|---|
+| DN01 | 10-01-2026 | 1 unit | D001 |
+| DN02 | 15-01-2026 | 1 unit | D001 |
+| DN03 | 20-01-2026 | 1 unit | D002 |
+| DN04 | 25-01-2026 | 1 unit | D003 |
+
+**Blood_Bank**
+
+| Bank_ID (PK) | Name | Address | Phone |
+|---|---|---|---|
+| B001 | City Blood Bank | Lahore | 042-1111111 |
+| B002 | Hope Blood Bank | Lahore | 042-2222222 |
+
+Donor details remain in the Donor relation.
+
+## 4. Blood Request
+
+In the combined Blood_Request_1NF relation:
+
+- Request_ID → Recipient_ID, Hospital_ID, other request attributes
+- Recipient_ID → Recipient_Name
+- Hospital_ID → Hospital_Name
+
+Recipient_Name and Hospital_Name are transitively dependent on Request_ID.
+
+### Decomposition
+
+**Blood_Request**
+
+| Request_ID (PK) | Request_Date | Status | Quantity | Blood_Group | Recipient_ID (FK) | Hospital_ID (FK) |
+|---|---|---|---|---|---|---|
+| BR01 | 01-02-2026 | Pending | 2 units | A+ | R001 | H001 |
+| BR02 | 03-02-2026 | Approved | 1 unit | B+ | R002 | H001 |
+| BR03 | 05-02-2026 | Fulfilled | 1 unit | O+ | R003 | H002 |
+
+**Recipient**
+
+| Recipient_ID (PK) | Name | Phone | Blood_Group |
+|---|---|---|---|
+| R001 | Fatima Noor | 0300-1234567 | A+ |
+| R002 | Bilal Ahmed | 0311-2345678 | B+ |
+| R003 | Zain Ali | 0322-3456789 | O+ |
+
+**Hospital**
+
+| Hospital_ID (PK) | Hospital_Name | Address | Phone |
+|---|---|---|---|
+| H001 | City Hospital | Lahore | 042-3333333 |
+| H002 | General Hospital | Lahore | 042-4444444 |
+
+### 3NF Conclusion
+
+Transitive dependencies have been removed by separating donor, blood bank, recipient, and hospital details into their own relations.
+
+**Important:** The original EERD already stores Donation_ID and Bank_ID in Blood_Unit, and Recipient_ID and Hospital_ID in Blood_Request. The combined relations above are deliberately flattened examples used to demonstrate transitive dependencies.
+
+---
+
+# PART 5: BOYCE-CODD NORMAL FORM (BCNF)
+
+**Definition:** A relation is in BCNF if, for every non-trivial functional dependency X → Y, X must be a superkey.
+
+In other words, every determinant must be a candidate key or superkey.
+
+## BCNF Analysis
+
+| Relation | Functional Dependency | Determinant | Result |
+|---|---|---|---|
+| Donor | Donor_ID → donor details | Donor_ID (PK) | BCNF |
+| Donation | Donation_ID → donation details | Donation_ID (PK) | BCNF |
+| Staff | Staff_ID → staff details | Staff_ID (PK) | BCNF |
+| Blood_Unit | Unit_ID → unit details | Unit_ID (PK) | BCNF |
+| Blood_Request | Request_ID → request details | Request_ID (PK) | BCNF |
+| Blood_Bank | Bank_ID → bank details | Bank_ID (PK) | BCNF |
+| Recipient | Recipient_ID → recipient details | Recipient_ID (PK) | BCNF |
+| Hospital | Hospital_ID → hospital details | Hospital_ID (PK) | BCNF |
+
+The same rule applies to the specialization relations:
+
+- Voluntary_Donor: Donor_ID → Volunteer_ID
+- Replacement_Donor: Donor_ID → Ref_Document
+- Nurse: Staff_ID → Qualification
+- Lab_Technician: Staff_ID → Lab_Specialty
+- Manager: Staff_ID → Department
+
+Their determinants are their primary keys.
+
+The composite-key relations `Donor_Phone`, `Staff_Phone`, and `Allocates` contain no non-key attributes under the given design.
+
+### BCNF Conclusion
+
+All the listed relations satisfy BCNF under the functional dependencies provided. No further decomposition is required for BCNF.
+
+---
+
+# PART 6: FOURTH NORMAL FORM (4NF)
+
+**Definition:** A relation is in 4NF if it is already in BCNF and has no non-trivial multivalued dependency unless its determinant is a superkey.
+
+A multivalued dependency occurs when one attribute determines multiple independent values of another attribute.
+
+The symbol for a multivalued dependency is:
+
+X →→ Y
+
+## 1. Donor: Multivalued Dependency
+
+A donor may have multiple phone numbers and multiple donations.
+
+These are independent sets of values.
+
+Multivalued dependencies:
+
+- Donor_ID →→ Phone_No
+- Donor_ID →→ Donation_ID
+
+If phone numbers and donations are stored together in one relation, unnecessary combinations are created.
+
+### 4NF Decomposition
+
+**Donor**
+
+| Donor_ID (PK) | Donor_Name | DOB | Gender | Blood_Group |
+|---|---|---|---|---|
+| D001 | Ali Ahmed | 12-05-2000 | Male | A+ |
+| D002 | Sara Khan | 08-09-2001 | Female | B+ |
+| D003 | Ahmed Raza | 15-03-1999 | Male | O+ |
+
+**Donor_Phone**
+
+| Donor_ID (PK, FK) | Phone_No (PK) |
+|---|---|
+| D001 | 0300-1111111 |
+| D001 | 0311-2222222 |
+| D002 | 0322-3333333 |
+| D003 | 0301-4444444 |
+| D003 | 0302-5555555 |
+
+**Donation**
+
+| Donation_ID (PK) | Donation_Date | Quantity | Donor_ID (FK) |
+|---|---|---|---|
+| DN01 | 10-01-2026 | 1 unit | D001 |
+| DN02 | 15-01-2026 | 1 unit | D001 |
+| DN03 | 20-01-2026 | 1 unit | D002 |
+| DN04 | 25-01-2026 | 1 unit | D003 |
+
+The independent multivalued information is now stored separately.
+
+## 2. Staff: Multivalued Dependency
+
+A staff member may have multiple phone numbers and multiple allocation records.
+
+Multivalued dependencies in the combined staff activity relation:
+
+- Staff_ID →→ Phone_No
+- Staff_ID →→ (Request_ID, Unit_ID)
+
+The phone numbers are independent of the allocation records.
+
+### 4NF Decomposition
+
+**Staff**
+
+| Staff_ID (PK) | Staff_Name | Role |
+|---|---|---|
+| S001 | Ayesha Noor | Nurse |
+| S002 | Hamza Ali | Lab Technician |
+| S003 | Usman Tariq | Manager |
+
+**Staff_Phone**
+
+| Staff_ID (PK, FK) | Phone_No (PK) |
+|---|---|
+| S001 | 0300-5551111 |
+| S001 | 0312-5551111 |
+| S002 | 0311-6662222 |
+| S003 | 0321-7773333 |
+| S003 | 0308-7773333 |
+
+**Allocates**
+
+| Staff_ID (PK, FK) | Request_ID (PK, FK) | Unit_ID (PK, FK) |
+|---|---|---|
+| S001 | BR01 | U001 |
+| S001 | BR02 | U002 |
+| S002 | BR01 | U001 |
+| S003 | BR02 | U003 |
+
+The allocation is kept as a ternary relationship because all three attributes are required to represent which staff member allocates which unit to which request.
+
+## 3. Blood Unit: 4NF Analysis
+
+The Blood_Unit relation contains:
+
+- Unit_ID
+- Blood_Group
+- Collection_Date
+- Expiry_Date
+- Status
+- Donation_ID
+- Bank_ID
+
+Given the supplied functional dependency:
+
+Unit_ID → all other attributes
+
+There is no independent non-trivial multivalued dependency in this relation.
+
+Therefore, Blood_Unit already satisfies 4NF.
+
+## 4. Blood Request: 4NF Analysis
+
+The Blood_Request relation contains:
+
+- Request_ID
+- Request_Date
+- Status
+- Quantity
+- Blood_Group
+- Recipient_ID
+- Hospital_ID
+
+Given the supplied functional dependency:
+
+Request_ID → all other attributes
+
+There is no independent non-trivial multivalued dependency in this relation.
+
+The allocation relationship is already represented separately by:
+
+Allocates(Staff_ID, Request_ID, Unit_ID)
+
+Therefore, Blood_Request already satisfies 4NF.
+
+### 4NF Conclusion
+
+The independent multivalued dependencies in Donor and Staff have been separated into individual relations. Blood_Unit and Blood_Request do not require further decomposition under the supplied dependencies.
+
+---
+
+# PART 7: FINAL NORMALIZED RELATIONS
+
+The following relations form the final database design under the supplied EERD and dependencies.
+
+## Donor and Donation Relations
+
+1. **Donor**(Donor_ID PK, Name, DOB, Gender, Blood_Group)
+2. **Donor_Phone**(Donor_ID PK/FK, Phone_No PK)
+3. **Donation**(Donation_ID PK, Donation_Date, Quantity, Donor_ID FK)
+4. **Voluntary_Donor**(Donor_ID PK/FK, Volunteer_ID)
+5. **Replacement_Donor**(Donor_ID PK/FK, Ref_Document)
+
+## Staff Relations
+
+6. **Staff**(Staff_ID PK, Name, Role, Supervisor_ID FK)
+7. **Staff_Phone**(Staff_ID PK/FK, Phone_No PK)
+8. **Nurse**(Staff_ID PK/FK, Qualification)
+9. **Lab_Technician**(Staff_ID PK/FK, Lab_Specialty)
+10. **Manager**(Staff_ID PK/FK, Department)
+
+## Blood Unit and Blood Bank Relations
+
+11. **Blood_Bank**(Bank_ID PK, Name, Address, Phone)
+12. **Blood_Unit**(Unit_ID PK, Blood_Group, Collection_Date, Expiry_Date, Status, Donation_ID FK, Bank_ID FK)
+
+## Recipient and Blood Request Relations
+
+13. **Recipient**(Recipient_ID PK, Name, Phone, Blood_Group)
+14. **Hospital**(Hospital_ID PK, Hospital_Name, Address, Phone)
+15. **Blood_Request**(Request_ID PK, Request_Date, Status, Quantity, Blood_Group, Recipient_ID FK, Hospital_ID FK)
+
+## Other Project Relations
+
+16. **Blood_Test**(Test_ID PK, Test_Date, Test_Type, Result, Unit_ID FK, Staff_ID FK)
+17. **Transfusion**(Transfusion_ID PK, Transfusion_Date, Quantity, Unit_ID FK, Recipient_ID FK, Request_ID FK)
+18. **Allocates**(Staff_ID PK/FK, Request_ID PK/FK, Unit_ID PK/FK)
+
+---
+
+# FINAL NORMALIZATION STATUS
+
+| Normal Form | Result |
+|---|---|
+| UNF | Initial redundant data prepared |
+| 1NF | Atomic values and repeating groups handled |
+| 2NF | Partial dependencies removed |
+| 3NF | Transitive dependencies removed |
+| BCNF | Determinants checked against candidate keys |
+| 4NF | Independent multivalued dependencies separated |
+
+## Important Implementation Notes
+
+1. Since multiple phone numbers are stored in `Donor_Phone` and `Staff_Phone`, do not keep a separate Phone column in the Donor or Staff table. Otherwise, phone information would be stored twice.
+2. `Donation` contains `Donor_ID` as a foreign key. A separate `Donor_Donation` table is not required for the one-to-many relationship shown in the EERD.
+3. Keep `Allocates` as a three-column relation. Do not replace it with separate Staff_Request and Request_Allocated_Unit tables, because that would not preserve the original ternary relationship.
+4. The Donor specialization is overlapping and partial if a donor can be both voluntary and replacement, or neither.
+5. The Staff specialization is complete and disjoint if every staff member belongs to exactly one of Nurse, Lab_Technician, or Manager.
+6. The BCNF and 4NF conclusions are based on the functional and multivalued dependencies stated in this assignment. If additional business rules introduce new dependencies, they must also be checked.
+
+## Overall Conclusion
+
+The Blood Donation Management System relations have been examined from UNF through 4NF. Repeating groups, partial dependencies, transitive dependencies, and independent multivalued dependencies have been addressed. The final relations preserve the main entities and relationships of the EERD and provide a structured foundation for implementation in MySQL.
