@@ -35,8 +35,12 @@ select {
 }
 
 .page-section h2 {
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   color: var(--brand);
+}
+
+.field select {
+  width: 100%;
 }
 
 .page-section p {

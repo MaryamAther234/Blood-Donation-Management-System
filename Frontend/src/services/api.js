@@ -1,47 +1,154 @@
 const BASE_URL = 'http://localhost:5000/api'
 
-async function request(path) {
-  const response = await fetch(`${BASE_URL}${path}`)
-  if (!response.ok) {
-    throw new Error(`Request failed: ${path}`)
+async function parseResponse(response) {
+  const text = await response.text()
+  let data = text
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    // Backend often returns plain text for mutations
   }
-  return response.json()
+
+  if (!response.ok) {
+    const message =
+      typeof data === 'string' && data
+        ? data
+        : data?.message || `Request failed (${response.status})`
+    throw new Error(message)
+  }
+
+  return data
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+  })
+  return parseResponse(response)
+}
+
+function get(path) {
+  return request(path)
+}
+
+function post(path, body) {
+  return request(path, { method: 'POST', body: JSON.stringify(body) })
+}
+
+function put(path, body) {
+  return request(path, { method: 'PUT', body: JSON.stringify(body) })
 }
 
 export function fetchDonors() {
-  return request('/donors')
+  return get('/donors')
+}
+
+export function createDonor(body) {
+  return post('/donors', body)
+}
+
+export function updateDonor(id, body) {
+  return put(`/donors/${id}`, body)
 }
 
 export function fetchBloodUnits() {
-  return request('/blood-units')
+  return get('/blood-units')
+}
+
+export function createBloodUnit(body) {
+  return post('/blood-units', body)
+}
+
+export function updateBloodUnit(id, body) {
+  return put(`/blood-units/${id}`, body)
 }
 
 export function fetchBloodRequests() {
-  return request('/blood-requests')
+  return get('/blood-requests')
+}
+
+export function createBloodRequest(body) {
+  return post('/blood-requests', body)
+}
+
+export function updateBloodRequest(id, body) {
+  return put(`/blood-requests/${id}`, body)
 }
 
 export function fetchRecipients() {
-  return request('/recipients')
+  return get('/recipients')
+}
+
+export function createRecipient(body) {
+  return post('/recipients', body)
+}
+
+export function updateRecipient(id, body) {
+  return put(`/recipients/${id}`, body)
 }
 
 export function fetchStaff() {
-  return request('/staff')
+  return get('/staff')
+}
+
+export function createStaff(body) {
+  return post('/staff', body)
+}
+
+export function updateStaff(id, body) {
+  return put(`/staff/${id}`, body)
 }
 
 export function fetchHospitals() {
-  return request('/hospitals')
+  return get('/hospitals')
+}
+
+export function createHospital(body) {
+  return post('/hospitals', body)
+}
+
+export function updateHospital(id, body) {
+  return put(`/hospitals/${id}`, body)
 }
 
 export function fetchDonations() {
-  return request('/donations')
+  return get('/donations')
+}
+
+export function createDonation(body) {
+  return post('/donations', body)
+}
+
+export function updateDonation(id, body) {
+  return put(`/donations/${id}`, body)
 }
 
 export function fetchBloodTests() {
-  return request('/blood-tests')
+  return get('/blood-tests')
+}
+
+export function createBloodTest(body) {
+  return post('/blood-tests', body)
+}
+
+export function updateBloodTest(id, body) {
+  return put(`/blood-tests/${id}`, body)
 }
 
 export function fetchTransfusions() {
-  return request('/transfusions')
+  return get('/transfusions')
+}
+
+export function createTransfusion(body) {
+  return post('/transfusions', body)
+}
+
+export function updateTransfusion(id, body) {
+  return put(`/transfusions/${id}`, body)
 }
 
 export { BASE_URL }

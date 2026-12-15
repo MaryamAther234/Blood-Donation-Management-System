@@ -1,0 +1,276 @@
+import {
+  BLOOD_GROUPS,
+  GENDERS,
+  REQUEST_STATUSES,
+  STAFF_ROLES,
+  UNIT_STATUSES,
+} from './options'
+import {
+  createBloodRequest,
+  createBloodTest,
+  createBloodUnit,
+  createDonation,
+  createDonor,
+  createHospital,
+  createRecipient,
+  createStaff,
+  createTransfusion,
+  fetchBloodRequests,
+  fetchBloodTests,
+  fetchBloodUnits,
+  fetchDonations,
+  fetchDonors,
+  fetchHospitals,
+  fetchRecipients,
+  fetchStaff,
+  fetchTransfusions,
+  updateBloodRequest,
+  updateBloodTest,
+  updateBloodUnit,
+  updateDonation,
+  updateDonor,
+  updateHospital,
+  updateRecipient,
+  updateStaff,
+  updateTransfusion,
+} from '../services/api'
+
+const dateCell = (value) => value?.slice?.(0, 10) ?? value
+
+export const donorsResource = {
+  title: 'Donor Records',
+  idKey: 'Donor_ID',
+  fetchList: fetchDonors,
+  createRecord: createDonor,
+  updateRecord: updateDonor,
+  searchKeys: ['Donor_ID', 'Name', 'Blood_Group', 'Gender'],
+  filter: { key: 'Blood_Group', label: 'Blood Group', options: BLOOD_GROUPS },
+  addLabel: 'Add donor',
+  columns: [
+    { key: 'Donor_ID', label: 'Donor ID' },
+    { key: 'Name', label: 'Name' },
+    { key: 'DOB', label: 'Date of Birth', render: (row) => dateCell(row.DOB) },
+    { key: 'Gender', label: 'Gender' },
+    { key: 'Blood_Group', label: 'Blood Group' },
+  ],
+  fields: [
+    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Name', label: 'Name', type: 'text', required: true },
+    { name: 'DOB', label: 'Date of Birth', type: 'date', required: true },
+    { name: 'Gender', label: 'Gender', type: 'select', options: GENDERS, required: true },
+    { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
+  ],
+}
+
+export const inventoryResource = {
+  title: 'Blood Inventory',
+  idKey: 'Unit_ID',
+  fetchList: fetchBloodUnits,
+  createRecord: createBloodUnit,
+  updateRecord: updateBloodUnit,
+  searchKeys: ['Unit_ID', 'Status', 'Donation_ID', 'Bank_ID'],
+  filter: { key: 'Status', label: 'Status', options: UNIT_STATUSES },
+  addLabel: 'Add unit',
+  columns: [
+    { key: 'Unit_ID', label: 'Unit ID' },
+    { key: 'Collection_Date', label: 'Collection Date', render: (row) => dateCell(row.Collection_Date) },
+    { key: 'Expiry_Date', label: 'Expiry Date', render: (row) => dateCell(row.Expiry_Date) },
+    { key: 'Volume_ml', label: 'Volume (ml)' },
+    { key: 'Status', label: 'Status' },
+    { key: 'Donation_ID', label: 'Donation ID' },
+    { key: 'Bank_ID', label: 'Bank ID' },
+  ],
+  fields: [
+    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Collection_Date', label: 'Collection Date', type: 'date', required: true },
+    { name: 'Expiry_Date', label: 'Expiry Date', type: 'date', required: true },
+    { name: 'Volume_ml', label: 'Volume (ml)', type: 'number', required: true },
+    { name: 'Status', label: 'Status', type: 'select', options: UNIT_STATUSES, required: true },
+    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Bank_ID', label: 'Bank ID', type: 'text', required: true, maxLength: 10 },
+  ],
+}
+
+export const requestsResource = {
+  title: 'Blood Requests',
+  idKey: 'Request_ID',
+  fetchList: fetchBloodRequests,
+  createRecord: createBloodRequest,
+  updateRecord: updateBloodRequest,
+  searchKeys: ['Request_ID', 'Status', 'Blood_Group', 'Recipient_ID', 'Hospital_ID'],
+  filter: { key: 'Status', label: 'Status', options: REQUEST_STATUSES },
+  addLabel: 'Add request',
+  columns: [
+    { key: 'Request_ID', label: 'Request ID' },
+    { key: 'Request_Date', label: 'Request Date', render: (row) => dateCell(row.Request_Date) },
+    { key: 'Status', label: 'Status' },
+    { key: 'Quantity', label: 'Quantity (ml)' },
+    { key: 'Blood_Group', label: 'Blood Group' },
+    { key: 'Recipient_ID', label: 'Recipient ID' },
+    { key: 'Hospital_ID', label: 'Hospital ID' },
+  ],
+  fields: [
+    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Request_Date', label: 'Request Date', type: 'date', required: true },
+    { name: 'Status', label: 'Status', type: 'select', options: REQUEST_STATUSES, required: true },
+    { name: 'Quantity', label: 'Quantity (ml)', type: 'number', required: true },
+    { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
+    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, maxLength: 10 },
+  ],
+}
+
+export const recipientsResource = {
+  title: 'Recipient Records',
+  idKey: 'Recipient_ID',
+  fetchList: fetchRecipients,
+  createRecord: createRecipient,
+  updateRecord: updateRecipient,
+  searchKeys: ['Recipient_ID', 'Name', 'Phone', 'Blood_Group'],
+  filter: { key: 'Blood_Group', label: 'Blood Group', options: BLOOD_GROUPS },
+  addLabel: 'Add recipient',
+  columns: [
+    { key: 'Recipient_ID', label: 'Recipient ID' },
+    { key: 'Name', label: 'Name' },
+    { key: 'Blood_Group', label: 'Blood Group' },
+    { key: 'Phone', label: 'Phone' },
+  ],
+  fields: [
+    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Name', label: 'Name', type: 'text', required: true },
+    { name: 'Phone', label: 'Phone', type: 'text', required: true },
+    { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
+  ],
+}
+
+export const staffResource = {
+  title: 'Staff Records',
+  idKey: 'Staff_ID',
+  fetchList: fetchStaff,
+  createRecord: createStaff,
+  updateRecord: updateStaff,
+  searchKeys: ['Staff_ID', 'Name', 'Role', 'Supervisor_ID'],
+  filter: { key: 'Role', label: 'Role', options: STAFF_ROLES },
+  addLabel: 'Add staff',
+  columns: [
+    { key: 'Staff_ID', label: 'Staff ID' },
+    { key: 'Name', label: 'Name' },
+    { key: 'Role', label: 'Role' },
+    { key: 'Supervisor_ID', label: 'Supervisor ID' },
+  ],
+  fields: [
+    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Name', label: 'Name', type: 'text', required: true },
+    { name: 'Role', label: 'Role', type: 'select', options: STAFF_ROLES, required: true },
+    { name: 'Supervisor_ID', label: 'Supervisor ID', type: 'text', optional: true, maxLength: 10 },
+  ],
+}
+
+export const hospitalsResource = {
+  title: 'Hospital Records',
+  idKey: 'Hospital_ID',
+  fetchList: fetchHospitals,
+  createRecord: createHospital,
+  updateRecord: updateHospital,
+  searchKeys: ['Hospital_ID', 'Hospital_Name', 'Address', 'Phone'],
+  addLabel: 'Add hospital',
+  columns: [
+    { key: 'Hospital_ID', label: 'Hospital ID' },
+    { key: 'Hospital_Name', label: 'Name' },
+    { key: 'Address', label: 'Address' },
+    { key: 'Phone', label: 'Phone' },
+  ],
+  fields: [
+    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Hospital_Name', label: 'Name', type: 'text', required: true },
+    { name: 'Address', label: 'Address', type: 'text', required: true },
+    { name: 'Phone', label: 'Phone', type: 'text', required: true },
+  ],
+}
+
+export const donationsResource = {
+  title: 'Donation Records',
+  idKey: 'Donation_ID',
+  fetchList: fetchDonations,
+  createRecord: createDonation,
+  updateRecord: updateDonation,
+  searchKeys: ['Donation_ID', 'Donor_ID', 'Donor_Name'],
+  addLabel: 'Add donation',
+  columns: [
+    { key: 'Donation_ID', label: 'Donation ID' },
+    { key: 'Donation_Date', label: 'Donation Date', render: (row) => dateCell(row.Donation_Date) },
+    { key: 'Quantity', label: 'Quantity' },
+    { key: 'Donor_ID', label: 'Donor ID' },
+    { key: 'Donor_Name', label: 'Donor Name' },
+  ],
+  fields: [
+    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Donation_Date', label: 'Donation Date', type: 'date', required: true },
+    { name: 'Quantity', label: 'Quantity', type: 'number', required: true },
+    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, maxLength: 10 },
+  ],
+}
+
+export const testsResource = {
+  title: 'Blood Test Records',
+  idKey: 'Test_ID',
+  fetchList: fetchBloodTests,
+  createRecord: createBloodTest,
+  updateRecord: updateBloodTest,
+  searchKeys: ['Test_ID', 'Test_Type', 'Result', 'Unit_ID', 'Staff_ID'],
+  filter: {
+    key: 'Result',
+    label: 'Result',
+    options: ['Positive', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
+  },
+  addLabel: 'Add test',
+  columns: [
+    { key: 'Test_ID', label: 'Test ID' },
+    { key: 'Test_Type', label: 'Test Type' },
+    { key: 'Test_Date', label: 'Test Date', render: (row) => dateCell(row.Test_Date) },
+    { key: 'Result', label: 'Result' },
+    { key: 'Unit_ID', label: 'Unit ID' },
+    { key: 'Staff_ID', label: 'Staff ID' },
+  ],
+  fields: [
+    { name: 'Test_ID', label: 'Test ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
+    { name: 'Test_Date', label: 'Test Date', type: 'date', required: true },
+    { name: 'Test_Type', label: 'Test Type', type: 'text', required: true },
+    { name: 'Result', label: 'Result', type: 'text', required: true },
+    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, maxLength: 10 },
+  ],
+}
+
+export const transfusionsResource = {
+  title: 'Transfusion Records',
+  idKey: 'Transfusion_ID',
+  fetchList: fetchTransfusions,
+  createRecord: createTransfusion,
+  updateRecord: updateTransfusion,
+  searchKeys: ['Transfusion_ID', 'Request_ID', 'Recipient_ID'],
+  addLabel: 'Add transfusion',
+  columns: [
+    { key: 'Transfusion_ID', label: 'Transfusion ID' },
+    {
+      key: 'Transfusion_Date',
+      label: 'Transfusion Date',
+      render: (row) => dateCell(row.Transfusion_Date),
+    },
+    { key: 'Quantity', label: 'Quantity' },
+    { key: 'Recipient_ID', label: 'Recipient ID' },
+    { key: 'Request_ID', label: 'Request ID' },
+  ],
+  fields: [
+    {
+      name: 'Transfusion_ID',
+      label: 'Transfusion ID',
+      type: 'text',
+      required: true,
+      createOnly: true,
+      maxLength: 10,
+    },
+    { name: 'Transfusion_Date', label: 'Transfusion Date', type: 'date', required: true },
+    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, maxLength: 10 },
+  ],
+}

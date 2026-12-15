@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useApiList(fetcher) {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
+
+  const reload = useCallback(() => {
+    setVersion((current) => current + 1)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -24,7 +29,7 @@ export function useApiList(fetcher) {
     return () => {
       active = false
     }
-  }, [fetcher])
+  }, [fetcher, version])
 
-  return { data, loading, error }
+  return { data, loading, error, reload }
 }
