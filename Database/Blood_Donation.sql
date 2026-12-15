@@ -1,4 +1,9 @@
 
+-- =========================================
+-- BLOOD DONATION MANAGEMENT SYSTEM
+-- FINAL DATABASE SCRIPT
+-- 21 TABLES | 6 VIEWS | 6 PROCEDURES
+-- =========================================
 
 DROP DATABASE IF EXISTS BloodDonationDB;
 
@@ -7,7 +12,10 @@ CREATE DATABASE BloodDonationDB;
 USE BloodDonationDB;
 
 
+-- =========================================
 -- 1. BLOOD BANK
+-- =========================================
+
 CREATE TABLE Blood_Bank (
     Bank_ID VARCHAR(10) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -16,7 +24,10 @@ CREATE TABLE Blood_Bank (
 );
 
 
+-- =========================================
 -- 2. DONOR
+-- =========================================
+
 CREATE TABLE Donor (
     Donor_ID VARCHAR(10) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -26,39 +37,56 @@ CREATE TABLE Donor (
 
     CHECK (Gender IN ('Male', 'Female', 'Other')),
 
-    CHECK (Blood_Group IN
-    ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'))
+    CHECK (Blood_Group IN (
+        'A+', 'A-', 'B+', 'B-',
+        'AB+', 'AB-', 'O+', 'O-'
+    ))
 );
 
 
+-- =========================================
 -- 3. STAFF
+-- =========================================
+
 CREATE TABLE Staff (
     Staff_ID VARCHAR(10) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Role VARCHAR(30) NOT NULL,
     Supervisor_ID VARCHAR(10),
 
-    CHECK (Role IN
-    ('Nurse', 'Lab Technician', 'Manager')),
+    CHECK (Role IN (
+        'Nurse',
+        'Lab Technician',
+        'Manager',
+        'Receptionist'
+    )),
 
     FOREIGN KEY (Supervisor_ID)
         REFERENCES Staff(Staff_ID)
 );
 
 
+-- =========================================
 -- 4. RECIPIENT
+-- =========================================
+
 CREATE TABLE Recipient (
     Recipient_ID VARCHAR(10) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Phone VARCHAR(20) NOT NULL,
     Blood_Group VARCHAR(3) NOT NULL,
 
-    CHECK (Blood_Group IN
-    ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'))
+    CHECK (Blood_Group IN (
+        'A+', 'A-', 'B+', 'B-',
+        'AB+', 'AB-', 'O+', 'O-'
+    ))
 );
 
 
+-- =========================================
 -- 5. HOSPITAL
+-- =========================================
+
 CREATE TABLE Hospital (
     Hospital_ID VARCHAR(10) PRIMARY KEY,
     Hospital_Name VARCHAR(100) NOT NULL,
@@ -67,7 +95,10 @@ CREATE TABLE Hospital (
 );
 
 
+-- =========================================
 -- 6. DONATION
+-- =========================================
+
 CREATE TABLE Donation (
     Donation_ID VARCHAR(10) PRIMARY KEY,
     Donation_Date DATE NOT NULL,
@@ -81,7 +112,10 @@ CREATE TABLE Donation (
 );
 
 
+-- =========================================
 -- 7. DONOR PHONE
+-- =========================================
+
 CREATE TABLE Donor_Phone (
     Donor_ID VARCHAR(10) NOT NULL,
     Phone_No VARCHAR(20) NOT NULL,
@@ -93,7 +127,10 @@ CREATE TABLE Donor_Phone (
 );
 
 
+-- =========================================
 -- 8. STAFF PHONE
+-- =========================================
+
 CREATE TABLE Staff_Phone (
     Staff_ID VARCHAR(10) NOT NULL,
     Phone_No VARCHAR(20) NOT NULL,
@@ -105,7 +142,10 @@ CREATE TABLE Staff_Phone (
 );
 
 
+-- =========================================
 -- 9. VOLUNTARY DONOR
+-- =========================================
+
 CREATE TABLE Voluntary_Donor (
     Donor_ID VARCHAR(10) PRIMARY KEY,
     Volunteer_ID VARCHAR(20) NOT NULL UNIQUE,
@@ -115,7 +155,10 @@ CREATE TABLE Voluntary_Donor (
 );
 
 
+-- =========================================
 -- 10. REPLACEMENT DONOR
+-- =========================================
+
 CREATE TABLE Replacement_Donor (
     Donor_ID VARCHAR(10) PRIMARY KEY,
     Ref_Document VARCHAR(100) NOT NULL,
@@ -125,7 +168,10 @@ CREATE TABLE Replacement_Donor (
 );
 
 
+-- =========================================
 -- 11. NURSE
+-- =========================================
+
 CREATE TABLE Nurse (
     Staff_ID VARCHAR(10) PRIMARY KEY,
     Qualification VARCHAR(100) NOT NULL,
@@ -135,7 +181,10 @@ CREATE TABLE Nurse (
 );
 
 
+-- =========================================
 -- 12. LAB TECHNICIAN
+-- =========================================
+
 CREATE TABLE Lab_Technician (
     Staff_ID VARCHAR(10) PRIMARY KEY,
     Lab_Specialty VARCHAR(100) NOT NULL,
@@ -145,7 +194,10 @@ CREATE TABLE Lab_Technician (
 );
 
 
+-- =========================================
 -- 13. MANAGER
+-- =========================================
+
 CREATE TABLE Manager (
     Staff_ID VARCHAR(10) PRIMARY KEY,
     Department VARCHAR(100) NOT NULL,
@@ -155,7 +207,47 @@ CREATE TABLE Manager (
 );
 
 
--- 14. BLOOD UNIT
+-- =========================================
+-- 14. RECEPTION
+-- =========================================
+
+CREATE TABLE Reception (
+    Staff_ID VARCHAR(10) PRIMARY KEY,
+
+    FOREIGN KEY (Staff_ID)
+        REFERENCES Staff(Staff_ID)
+);
+
+
+-- =========================================
+-- 15. USERS
+-- =========================================
+
+CREATE TABLE Users (
+    User_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Username VARCHAR(50) NOT NULL UNIQUE,
+    Password_Hash VARCHAR(255) NOT NULL,
+
+    Role ENUM(
+        'manager',
+        'nurse',
+        'lab_technician',
+        'reception'
+    ) NOT NULL,
+
+    Staff_ID VARCHAR(10) NOT NULL UNIQUE,
+    Is_Active BOOLEAN DEFAULT TRUE,
+    Created_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (Staff_ID)
+        REFERENCES Staff(Staff_ID)
+);
+
+
+-- =========================================
+-- 16. BLOOD UNIT
+-- =========================================
+
 CREATE TABLE Blood_Unit (
     Unit_ID VARCHAR(10) PRIMARY KEY,
     Collection_Date DATE NOT NULL,
@@ -168,8 +260,13 @@ CREATE TABLE Blood_Unit (
     CHECK (Expiry_Date > Collection_Date),
     CHECK (Volume_ml > 0),
 
-    CHECK (Status IN
-    ('Available', 'Reserved', 'Issued', 'Expired', 'Discarded')),
+    CHECK (Status IN (
+        'Available',
+        'Reserved',
+        'Issued',
+        'Expired',
+        'Discarded'
+    )),
 
     FOREIGN KEY (Donation_ID)
         REFERENCES Donation(Donation_ID),
@@ -179,7 +276,10 @@ CREATE TABLE Blood_Unit (
 );
 
 
--- 15. BLOOD REQUEST
+-- =========================================
+-- 17. BLOOD REQUEST
+-- =========================================
+
 CREATE TABLE Blood_Request (
     Request_ID VARCHAR(10) PRIMARY KEY,
     Request_Date DATE NOT NULL,
@@ -191,11 +291,18 @@ CREATE TABLE Blood_Request (
 
     CHECK (Quantity > 0),
 
-    CHECK (Status IN
-    ('Pending', 'Approved', 'Rejected', 'Fulfilled', 'Cancelled')),
+    CHECK (Status IN (
+        'Pending',
+        'Approved',
+        'Rejected',
+        'Fulfilled',
+        'Cancelled'
+    )),
 
-    CHECK (Blood_Group IN
-    ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')),
+    CHECK (Blood_Group IN (
+        'A+', 'A-', 'B+', 'B-',
+        'AB+', 'AB-', 'O+', 'O-'
+    )),
 
     FOREIGN KEY (Recipient_ID)
         REFERENCES Recipient(Recipient_ID),
@@ -205,7 +312,10 @@ CREATE TABLE Blood_Request (
 );
 
 
--- 16. BLOOD TEST
+-- =========================================
+-- 18. BLOOD TEST
+-- =========================================
+
 CREATE TABLE Blood_Test (
     Test_ID VARCHAR(10) PRIMARY KEY,
     Test_Date DATE NOT NULL,
@@ -222,7 +332,10 @@ CREATE TABLE Blood_Test (
 );
 
 
--- 17. TRANSFUSION
+-- =========================================
+-- 19. TRANSFUSION
+-- =========================================
+
 CREATE TABLE Transfusion (
     Transfusion_ID VARCHAR(10) PRIMARY KEY,
     Transfusion_Date DATE NOT NULL,
@@ -233,7 +346,10 @@ CREATE TABLE Transfusion (
 );
 
 
--- 18. TRANSFUSION UNIT
+-- =========================================
+-- 20. TRANSFUSION UNIT
+-- =========================================
+
 CREATE TABLE Transfusion_Unit (
     Transfusion_ID VARCHAR(10) NOT NULL,
     Unit_ID VARCHAR(10) NOT NULL,
@@ -253,7 +369,10 @@ CREATE TABLE Transfusion_Unit (
 );
 
 
--- 19. ALLOCATES
+-- =========================================
+-- 21. ALLOCATES
+-- =========================================
+
 CREATE TABLE Allocates (
     Staff_ID VARCHAR(10) NOT NULL,
     Request_ID VARCHAR(10) NOT NULL,
@@ -272,12 +391,12 @@ CREATE TABLE Allocates (
 );
 
 
-
-
-
 -- =========================================
+-- INSERT SAMPLE DATA
+-- =========================================
+
+
 -- 1. BLOOD BANK
--- =========================================
 
 INSERT INTO Blood_Bank VALUES
 ('B001', 'City Blood Bank', 'Model Town, Lahore', '04211110001'),
@@ -285,9 +404,7 @@ INSERT INTO Blood_Bank VALUES
 ('B003', 'Hope Blood Center', 'Gulberg, Lahore', '04211110003');
 
 
--- =========================================
 -- 2. DONOR
--- =========================================
 
 INSERT INTO Donor VALUES
 ('D001', 'Ali Ahmed', '2000-05-12', 'Male', 'A+'),
@@ -300,24 +417,18 @@ INSERT INTO Donor VALUES
 ('D008', 'Mariam Iqbal', '2003-06-14', 'Female', 'AB-');
 
 
--- =========================================
 -- 3. STAFF
--- =========================================
-
--- Insert manager first because other staff
--- members reference the manager.
 
 INSERT INTO Staff VALUES
 ('S001', 'Ahmed Saeed', 'Manager', NULL),
 ('S002', 'Sara Ali', 'Nurse', 'S001'),
 ('S003', 'Bilal Hassan', 'Lab Technician', 'S001'),
 ('S004', 'Hina Aslam', 'Nurse', 'S001'),
-('S005', 'Usman Javed', 'Lab Technician', 'S001');
+('S005', 'Usman Javed', 'Lab Technician', 'S001'),
+('S006', 'Ayesha Malik', 'Receptionist', 'S001');
 
 
--- =========================================
 -- 4. RECIPIENT
--- =========================================
 
 INSERT INTO Recipient VALUES
 ('RCP001', 'Kashif Mehmood', '03001112221', 'O-'),
@@ -328,9 +439,7 @@ INSERT INTO Recipient VALUES
 ('RCP006', 'Ahmed Rauf', '03001112226', 'O+');
 
 
--- =========================================
 -- 5. HOSPITAL
--- =========================================
 
 INSERT INTO Hospital VALUES
 ('H001', 'City General Hospital', 'Jail Road, Lahore', '04211120001'),
@@ -338,9 +447,7 @@ INSERT INTO Hospital VALUES
 ('H003', 'National Medical Center', 'Gulberg, Lahore', '04211120003');
 
 
--- =========================================
 -- 6. DONATION
--- =========================================
 
 INSERT INTO Donation VALUES
 ('DN001', '2026-11-20', 450, 'D001'),
@@ -353,9 +460,7 @@ INSERT INTO Donation VALUES
 ('DN008', '2026-12-09', 450, 'D003');
 
 
--- =========================================
 -- 7. DONOR PHONE
--- =========================================
 
 INSERT INTO Donor_Phone VALUES
 ('D001', '03001234561'),
@@ -370,9 +475,7 @@ INSERT INTO Donor_Phone VALUES
 ('D008', '03001234568');
 
 
--- =========================================
 -- 8. STAFF PHONE
--- =========================================
 
 INSERT INTO Staff_Phone VALUES
 ('S001', '03009990001'),
@@ -380,12 +483,11 @@ INSERT INTO Staff_Phone VALUES
 ('S002', '03009990002'),
 ('S003', '03009990003'),
 ('S004', '03009990004'),
-('S005', '03009990005');
+('S005', '03009990005'),
+('S006', '03009990006');
 
 
--- =========================================
 -- 9. VOLUNTARY DONOR
--- =========================================
 
 INSERT INTO Voluntary_Donor VALUES
 ('D001', 'VOL-001'),
@@ -394,9 +496,7 @@ INSERT INTO Voluntary_Donor VALUES
 ('D006', 'VOL-004');
 
 
--- =========================================
 -- 10. REPLACEMENT DONOR
--- =========================================
 
 INSERT INTO Replacement_Donor VALUES
 ('D003', 'REF-DOC-001'),
@@ -405,35 +505,40 @@ INSERT INTO Replacement_Donor VALUES
 ('D008', 'REF-DOC-004');
 
 
--- =========================================
 -- 11. NURSE
--- =========================================
 
 INSERT INTO Nurse VALUES
 ('S002', 'BS Nursing'),
 ('S004', 'Diploma in Nursing');
 
 
--- =========================================
 -- 12. LAB TECHNICIAN
--- =========================================
 
 INSERT INTO Lab_Technician VALUES
 ('S003', 'Blood Group Testing'),
 ('S005', 'Blood Screening');
 
 
--- =========================================
 -- 13. MANAGER
--- =========================================
 
 INSERT INTO Manager VALUES
 ('S001', 'Blood Bank Administration');
 
 
+-- 14. RECEPTION
+
+INSERT INTO Reception VALUES
+('S006');
+
+
 -- =========================================
--- 14. BLOOD UNIT
+-- USERS
+-- Login accounts will be created later
+-- through backend using bcrypt password hashing.
 -- =========================================
+
+
+-- 15. BLOOD UNIT
 
 INSERT INTO Blood_Unit VALUES
 ('U001', '2026-11-20', '2027-01-01', 450, 'Available', 'DN001', 'B001'),
@@ -446,9 +551,7 @@ INSERT INTO Blood_Unit VALUES
 ('U008', '2026-12-09', '2027-01-20', 450, 'Available', 'DN008', 'B003');
 
 
--- =========================================
--- 15. BLOOD REQUEST
--- =========================================
+-- 16. BLOOD REQUEST
 
 INSERT INTO Blood_Request VALUES
 ('BR001', '2026-12-02', 'Fulfilled', 450, 'O-', 'RCP001', 'H001'),
@@ -459,9 +562,7 @@ INSERT INTO Blood_Request VALUES
 ('BR006', '2026-12-10', 'Fulfilled', 450, 'O+', 'RCP006', 'H003');
 
 
--- =========================================
--- 16. BLOOD TEST
--- =========================================
+-- 17. BLOOD TEST
 
 INSERT INTO Blood_Test VALUES
 ('TST001', '2026-11-21', 'Blood Group Test', 'Passed', 'U001', 'S003'),
@@ -474,9 +575,7 @@ INSERT INTO Blood_Test VALUES
 ('TST008', '2026-12-10', 'Blood Group Test', 'Passed', 'U008', 'S005');
 
 
--- =========================================
--- 17. TRANSFUSION
--- =========================================
+-- 18. TRANSFUSION
 
 INSERT INTO Transfusion VALUES
 ('TR001', '2026-12-03', 'BR001'),
@@ -484,9 +583,7 @@ INSERT INTO Transfusion VALUES
 ('TR003', '2026-12-11', 'BR006');
 
 
--- =========================================
--- 18. TRANSFUSION UNIT
--- =========================================
+-- 19. TRANSFUSION UNIT
 
 INSERT INTO Transfusion_Unit VALUES
 ('TR001', 'U002', 450),
@@ -494,9 +591,7 @@ INSERT INTO Transfusion_Unit VALUES
 ('TR003', 'U006', 450);
 
 
--- =========================================
--- 19. ALLOCATES
--- =========================================
+-- 20. ALLOCATES
 
 INSERT INTO Allocates VALUES
 ('S002', 'BR001', 'U002'),
@@ -507,85 +602,188 @@ INSERT INTO Allocates VALUES
 
 
 -- =========================================
--- INSERTION COMPLETE
+-- SAMPLE DATA INSERTION COMPLETE
 -- =========================================
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- Check all tables
-
-SHOW TABLES;
-
--- Check total records in each table
-
-SELECT 'Blood_Bank' AS Table_Name, COUNT(*) AS Total FROM Blood_Bank
-UNION ALL
-SELECT 'Donor', COUNT(*) FROM Donor
-UNION ALL
-SELECT 'Staff', COUNT(*) FROM Staff
-UNION ALL
-SELECT 'Recipient', COUNT(*) FROM Recipient
-UNION ALL
-SELECT 'Hospital', COUNT(*) FROM Hospital
-UNION ALL
-SELECT 'Donation', COUNT(*) FROM Donation
-UNION ALL
-SELECT 'Donor_Phone', COUNT(*) FROM Donor_Phone
-UNION ALL
-SELECT 'Staff_Phone', COUNT(*) FROM Staff_Phone
-UNION ALL
-SELECT 'Voluntary_Donor', COUNT(*) FROM Voluntary_Donor
-UNION ALL
-SELECT 'Replacement_Donor', COUNT(*) FROM Replacement_Donor
-UNION ALL
-SELECT 'Nurse', COUNT(*) FROM Nurse
-UNION ALL
-SELECT 'Lab_Technician', COUNT(*) FROM Lab_Technician
-UNION ALL
-SELECT 'Manager', COUNT(*) FROM Manager
-UNION ALL
-SELECT 'Blood_Unit', COUNT(*) FROM Blood_Unit
-UNION ALL
-SELECT 'Blood_Request', COUNT(*) FROM Blood_Request
-UNION ALL
-SELECT 'Blood_Test', COUNT(*) FROM Blood_Test
-UNION ALL
-SELECT 'Transfusion', COUNT(*) FROM Transfusion
-UNION ALL
-SELECT 'Transfusion_Unit', COUNT(*) FROM Transfusion_Unit
-UNION ALL
-SELECT 'Allocates', COUNT(*) FROM Allocates;
-
-
-
--- views
-
 
 USE BloodDonationDB;
 
--- 1. Donor Donation History
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- =====================================================
+-- BLOOD DONATION MANAGEMENT SYSTEM
+-- FRONTEND REQUIRED SUBQUERIES
+-- DATABASE: BloodDonationDB
+-- TOTAL: 8 SUBQUERIES
+-- =====================================================
+
+USE BloodDonationDB;
+
+
+-- =====================================================
+-- 1. DONORS WITH DONATION HISTORY
+-- FRONTEND: DONOR HISTORY
+-- =====================================================
+
+SELECT *
+FROM Donor
+WHERE Donor_ID IN (
+    SELECT Donor_ID
+    FROM Donation
+);
+
+
+-- =====================================================
+-- 2. DONORS WHO NEVER DONATED
+-- FRONTEND: DONOR MANAGEMENT
+-- =====================================================
+
+SELECT *
+FROM Donor D
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Donation DN
+    WHERE DN.Donor_ID = D.Donor_ID
+);
+
+
+-- =====================================================
+-- 3. AVAILABLE BLOOD UNITS BY BLOOD GROUP
+-- FRONTEND: BLOOD INVENTORY
+-- =====================================================
+
+SELECT *
+FROM Blood_Unit BU
+WHERE BU.Status = 'Available'
+AND BU.Donation_ID IN (
+    SELECT DN.Donation_ID
+    FROM Donation DN
+    JOIN Donor D
+        ON DN.Donor_ID = D.Donor_ID
+    WHERE D.Blood_Group = 'A+'
+);
+
+
+-- =====================================================
+-- 4. BLOOD BANKS WITH AVAILABLE UNITS
+-- FRONTEND: BLOOD BANK DASHBOARD
+-- =====================================================
+
+SELECT *
+FROM Blood_Bank BB
+WHERE EXISTS (
+    SELECT 1
+    FROM Blood_Unit BU
+    WHERE BU.Bank_ID = BB.Bank_ID
+    AND BU.Status = 'Available'
+);
+
+
+-- =====================================================
+-- 5. BLOOD REQUESTS ABOVE AVERAGE QUANTITY
+-- FRONTEND: BLOOD REQUEST REPORTS
+-- =====================================================
+
+SELECT *
+FROM Blood_Request
+WHERE Quantity > (
+    SELECT AVG(Quantity)
+    FROM Blood_Request
+);
+
+
+-- =====================================================
+-- 6. BLOOD UNITS WITH PASSED TESTS
+-- FRONTEND: TESTED BLOOD INVENTORY
+-- =====================================================
+
+SELECT *
+FROM Blood_Unit BU
+WHERE EXISTS (
+    SELECT 1
+    FROM Blood_Test BT
+    WHERE BT.Unit_ID = BU.Unit_ID
+    AND BT.Result = 'Passed'
+);
+
+
+-- =====================================================
+-- 7. DONORS WITH ABOVE-AVERAGE DONATION QUANTITY
+-- FRONTEND: DONOR PERFORMANCE REPORT
+-- =====================================================
+
+SELECT
+    D.Donor_ID,
+    D.Name,
+    SUM(DN.Quantity) AS Total_Donated
+FROM Donor D
+JOIN Donation DN
+    ON D.Donor_ID = DN.Donor_ID
+GROUP BY
+    D.Donor_ID,
+    D.Name
+HAVING SUM(DN.Quantity) > (
+    SELECT AVG(Total_Quantity)
+    FROM (
+        SELECT SUM(Quantity) AS Total_Quantity
+        FROM Donation
+        GROUP BY Donor_ID
+    ) AS DonorTotals
+);
+
+
+-- =====================================================
+-- 8. TRANSFUSIONS WITH RECIPIENT DETAILS
+-- FRONTEND: TRANSFUSION REPORTS
+-- =====================================================
+
+SELECT *
+FROM Transfusion T
+WHERE T.Request_ID IN (
+    SELECT BR.Request_ID
+    FROM Blood_Request BR
+    WHERE BR.Recipient_ID IN (
+        SELECT Recipient_ID
+        FROM Recipient
+    )
+);
+
+
+-- =====================================================
+-- END OF SUBQUERIES
+-- =====================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- =========================================
+-- 1. DONOR DONATION HISTORY
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Donor_Donation_History AS
 SELECT
     D.Donor_ID,
@@ -600,7 +798,10 @@ LEFT JOIN Donation DN
     ON D.Donor_ID = DN.Donor_ID;
 
 
--- 2. Staff Details
+-- =========================================
+-- 2. STAFF DETAILS
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Staff_Details AS
 SELECT
     S.Staff_ID,
@@ -622,7 +823,10 @@ LEFT JOIN Manager M
     ON S.Staff_ID = M.Staff_ID;
 
 
--- 3. Blood Inventory Details
+-- =========================================
+-- 3. BLOOD INVENTORY
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Blood_Inventory AS
 SELECT
     BU.Unit_ID,
@@ -645,7 +849,10 @@ JOIN Blood_Bank BB
     ON BU.Bank_ID = BB.Bank_ID;
 
 
--- 4. Blood Request Details
+-- =========================================
+-- 4. BLOOD REQUEST DETAILS
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Blood_Request_Details AS
 SELECT
     BR.Request_ID,
@@ -666,7 +873,10 @@ JOIN Hospital H
     ON BR.Hospital_ID = H.Hospital_ID;
 
 
--- 5. Blood Test Details
+-- =========================================
+-- 5. BLOOD TEST DETAILS
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Blood_Test_Details AS
 SELECT
     BT.Test_ID,
@@ -686,7 +896,10 @@ JOIN Staff S
     ON LT.Staff_ID = S.Staff_ID;
 
 
--- 6. Transfusion Details
+-- =========================================
+-- 6. TRANSFUSION DETAILS
+-- =========================================
+
 CREATE OR REPLACE VIEW vw_Transfusion_Details AS
 SELECT
     T.Transfusion_ID,
@@ -712,40 +925,20 @@ LEFT JOIN Blood_Unit BU
     ON TU.Unit_ID = BU.Unit_ID;
 
 
+-- VERIFY VIEWS
 
-
-
+SHOW FULL TABLES
+WHERE Table_type = 'VIEW';
 
 
 
 USE BloodDonationDB;
 
--- Test 1
-SELECT * FROM vw_Donor_Donation_History;
 
--- Test 2
-SELECT * FROM vw_Staff_Details;
-
--- Test 3
-SELECT * FROM vw_Blood_Inventory;
-
--- Test 4
-SELECT * FROM vw_Blood_Request_Details;
-
--- Test 5
-SELECT * FROM vw_Blood_Test_Details;
-
--- Test 6
-SELECT * FROM vw_Transfusion_Details;
-
-
-
-
-
-
--- PROCEDUSES
-
+-- =========================================
 -- 1. SEARCH DONORS
+-- =========================================
+
 DROP PROCEDURE IF EXISTS sp_SearchDonors;
 
 DELIMITER $$
@@ -768,9 +961,16 @@ BEGIN
         (p_Name IS NULL OR Name LIKE CONCAT('%', p_Name, '%'));
 END$$
 
+DELIMITER ;
 
+
+-- =========================================
 -- 2. SEARCH BLOOD INVENTORY
-DROP PROCEDURE IF EXISTS sp_GetBloodInventory$$
+-- =========================================
+
+DROP PROCEDURE IF EXISTS sp_GetBloodInventory;
+
+DELIMITER $$
 
 CREATE PROCEDURE sp_GetBloodInventory(
     IN p_Blood_Group VARCHAR(3),
@@ -801,9 +1001,16 @@ BEGIN
         (p_Bank_ID IS NULL OR BU.Bank_ID = p_Bank_ID);
 END$$
 
+DELIMITER ;
 
+
+-- =========================================
 -- 3. UPDATE BLOOD REQUEST STATUS
-DROP PROCEDURE IF EXISTS sp_UpdateRequestStatus$$
+-- =========================================
+
+DROP PROCEDURE IF EXISTS sp_UpdateRequestStatus;
+
+DELIMITER $$
 
 CREATE PROCEDURE sp_UpdateRequestStatus(
     IN p_Request_ID VARCHAR(10),
@@ -812,8 +1019,13 @@ CREATE PROCEDURE sp_UpdateRequestStatus(
 BEGIN
     DECLARE v_Count INT;
 
-    IF p_Status IS NULL OR p_Status NOT IN
-    ('Pending', 'Approved', 'Rejected', 'Fulfilled', 'Cancelled') THEN
+    IF p_Status IS NULL OR p_Status NOT IN (
+        'Pending',
+        'Approved',
+        'Rejected',
+        'Fulfilled',
+        'Cancelled'
+    ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Invalid request status';
     END IF;
@@ -833,9 +1045,16 @@ BEGIN
     WHERE Request_ID = p_Request_ID;
 END$$
 
+DELIMITER ;
 
+
+-- =========================================
 -- 4. WEEKLY DONATION REPORT
-DROP PROCEDURE IF EXISTS sp_WeeklyDonationReport$$
+-- =========================================
+
+DROP PROCEDURE IF EXISTS sp_WeeklyDonationReport;
+
+DELIMITER $$
 
 CREATE PROCEDURE sp_WeeklyDonationReport(
     IN p_StartDate DATE,
@@ -852,9 +1071,16 @@ BEGIN
     ORDER BY Year_Week;
 END$$
 
+DELIMITER ;
 
+
+-- =========================================
 -- 5. MONTHLY DONATION REPORT
-DROP PROCEDURE IF EXISTS sp_MonthlyDonationReport$$
+-- =========================================
+
+DROP PROCEDURE IF EXISTS sp_MonthlyDonationReport;
+
+DELIMITER $$
 
 CREATE PROCEDURE sp_MonthlyDonationReport(
     IN p_StartDate DATE,
@@ -871,9 +1097,16 @@ BEGIN
     ORDER BY Donation_Month;
 END$$
 
+DELIMITER ;
 
+
+-- =========================================
 -- 6. TRANSFUSION REPORT
-DROP PROCEDURE IF EXISTS sp_TransfusionReport$$
+-- =========================================
+
+DROP PROCEDURE IF EXISTS sp_TransfusionReport;
+
+DELIMITER $$
 
 CREATE PROCEDURE sp_TransfusionReport(
     IN p_StartDate DATE,
@@ -910,52 +1143,33 @@ END$$
 DELIMITER ;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 USE BloodDonationDB;
 
--- Test 1: Search donors by blood group
-CALL sp_SearchDonors('A+', NULL);
+SELECT DATABASE();
 
--- Test 2: Search available blood units
-CALL sp_GetBloodInventory(NULL, 'Available', NULL);
+SHOW TABLES;
 
--- Test 3: Update request status
-CALL sp_UpdateRequestStatus('BR002', 'Approved');
+SHOW PROCEDURE STATUS
+WHERE Db = 'BloodDonationDB';
+SHOW TABLES;
+DESCRIBE Users;
+SELECT * FROM Users;
 
-SELECT * FROM Blood_Request
-WHERE Request_ID = 'BR002';
+SELECT Staff_ID, Name, Role
+FROM Staff;
 
--- Test 4: Weekly donation report
-CALL sp_WeeklyDonationReport('2026-11-01', '2026-12-31');
-
--- Test 5: Monthly donation report
-CALL sp_MonthlyDonationReport('2026-11-01', '2026-12-31');
-
--- Test 6: Transfusion report
-CALL sp_TransfusionReport('2026-11-01', '2026-12-31');
-
-
-
-
+SELECT Staff_ID, Name, Role
+FROM Staff
+WHERE LOWER(Role) LIKE '%nurse%';
+SELECT Staff_ID, Name, Role
+FROM Staff
+WHERE LOWER(Role) LIKE '%lab%';
+SELECT Staff_ID, Name, Role
+FROM Staff
+WHERE LOWER(Role) LIKE '%reception%';
 
 
 
-SHOW FULL TABLES
-WHERE Table_type = 'VIEW';
-
-
-
-SELECT * FROM vw_blood_inventory;
-SELECT * FROM vw_blood_request_details;
+SELECT User_ID, Username, Role, Staff_ID, Is_Active
+FROM Users
+ORDER BY User_ID;

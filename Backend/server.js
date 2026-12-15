@@ -24,6 +24,9 @@ const labTechnicianRoutes = require('./routes/labTechnicianRoutes');
 const managerRoutes = require('./routes/managerRoutes');
 const procedureRoutes = require('./routes/procedureRoutes');
 const viewRoutes = require('./routes/viewRoutes');
+const subqueryRoutes = require('./routes/subqueryRoutes');
+const receptionRoutes = require('./routes/receptionRoutes');
+const userRoutes = require('./routes/userRoutes');
 const app = express();
 
 app.use(cors());
@@ -51,6 +54,7 @@ console.log('Replacement Donor:', typeof replacementDonorRoutes);
 console.log('Nurse:', typeof nurseRoutes);
 console.log('Lab Technician:', typeof labTechnicianRoutes);
 console.log('Manager:', typeof managerRoutes);
+console.log('Users:', typeof userRoutes);
 
 app.use('/api/donors', donorRoutes);
 app.use('/api/donations', donationRoutes);
@@ -77,6 +81,12 @@ app.use('/api/lab-technicians', labTechnicianRoutes);
 app.use('/api/managers', managerRoutes);
 app.use('/api/procedures', procedureRoutes);
 app.use('/api/views', viewRoutes);
+app.use('/api/subqueries', subqueryRoutes);
+app.use('/api/reception', receptionRoutes);
+app.use('/api/users', userRoutes);
+app.get('/api/users-test', (req, res) => {
+    res.send('Users route mount point is working!');
+});
 app.get('/api/procedures-check', (req, res) => {
     res.send('Procedures mount point is working!');
 });
