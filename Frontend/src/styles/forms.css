@@ -76,16 +76,21 @@
 
 .btn-primary {
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--brand);
   color: #fff;
   padding: 10px 14px;
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 800;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 .btn-primary:hover {
   background: var(--brand-bright);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
 }
 
 .btn-primary:disabled,
@@ -167,6 +172,55 @@
   margin-top: 18px;
 }
 
+.page-section__meta code,
+.report-procedure code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  color: var(--brand);
+}
+
+.report-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.report-tab {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-tab--active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.report-controls .field {
+  min-width: 160px;
+}
+
+.report-procedure {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
 @media (max-width: 700px) {
   .page-section__header {
     flex-direction: column;
@@ -178,6 +232,11 @@
   }
 
   .record-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-controls {
     flex-direction: column;
     align-items: stretch;
   }

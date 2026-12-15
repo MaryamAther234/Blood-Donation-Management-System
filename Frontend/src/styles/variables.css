@@ -9,5 +9,14 @@
   --surface: #ffffff;
   --border: #e8cfc9;
   --text-muted: #6b3a42;
-  --shadow: 0 2px 10px rgba(42, 18, 21, 0.08);
+  --shadow: 0 18px 40px rgba(42, 18, 21, 0.08);
+  --shadow-soft: 0 8px 24px rgba(92, 15, 29, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --sidebar-width: 268px;
+  --sidebar-collapsed: 84px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

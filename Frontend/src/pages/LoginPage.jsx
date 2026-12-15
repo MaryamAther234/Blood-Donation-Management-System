@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { DEMO_USERS, ROLE_HOME } from '../constants/roles'
 import { useAuth } from '../hooks/useAuth'
 
@@ -33,60 +33,87 @@ function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-panel">
-        <div className="login-brand">
-          <p className="login-brand__tag">Blood Donation Management</p>
-          <h1>Sign in to continue</h1>
-          <p className="login-brand__copy">
-            Use a demo account for your role. JWT login will replace this once
-            the backend auth API is ready.
-          </p>
-        </div>
+      <div className="login-shell">
+        <aside className="login-aside">
+          <div>
+            <p className="login-aside__brand">Blood Bank</p>
+            <p className="login-aside__system">Donation Management System</p>
+          </div>
+          <div className="login-aside__footer">
+            <p className="login-aside__copy">
+              Staff portal for donors, blood units, lab tests, hospital
+              requests, and transfusions.
+            </p>
+            <ul className="login-aside__roles">
+              <li>Manager</li>
+              <li>Nurse</li>
+              <li>Lab Technician</li>
+              <li>Receptionist</li>
+            </ul>
+          </div>
+        </aside>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label className="field">
-            <span>Email</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="username"
-              required
-            />
-          </label>
+        <div className="login-panel">
+          <div className="login-panel__scroll">
+            <Link to="/" className="login-back">
+              ← Back to home
+            </Link>
 
-          <label className="field">
-            <span>Password</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </label>
+            <div className="login-brand">
+              <p className="login-brand__tag">Staff portal</p>
+              <h1>Sign in</h1>
+              <p className="login-brand__copy">
+                Choose a demo role account for now. Backend JWT login will
+                replace this later.
+              </p>
+            </div>
 
-          {error && <p className="login-error">{error}</p>}
+            <form className="login-form" onSubmit={handleSubmit}>
+              <label className="field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
+              </label>
 
-          <button type="submit" className="btn-primary">
-            Sign in
-          </button>
-        </form>
+              <label className="field">
+                <span>Password</span>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
 
-        <div className="demo-accounts">
-          <p className="demo-accounts__title">Demo accounts</p>
-          <div className="demo-accounts__grid">
-            {DEMO_USERS.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                className="demo-chip"
-                onClick={() => fillDemo(account)}
-              >
-                <strong>{account.role}</strong>
-                <span>{account.email}</span>
+              {error && <p className="login-error">{error}</p>}
+
+              <button type="submit" className="btn-primary">
+                Sign in
               </button>
-            ))}
+            </form>
+
+            <div className="demo-accounts">
+              <p className="demo-accounts__title">Demo accounts</p>
+              <div className="demo-accounts__grid">
+                {DEMO_USERS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    className="demo-chip"
+                    onClick={() => fillDemo(account)}
+                  >
+                    <strong>{account.role}</strong>
+                    <span>{account.email}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

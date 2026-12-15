@@ -13,11 +13,22 @@ async function parseResponse(response) {
     const message =
       typeof data === 'string' && data
         ? data
-        : data?.message || `Request failed (${response.status})`
+        : data?.error || data?.message || `Request failed (${response.status})`
     throw new Error(message)
   }
 
   return data
+}
+
+function toQuery(params = {}) {
+  const query = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, value)
+    }
+  })
+  const text = query.toString()
+  return text ? `?${text}` : ''
 }
 
 async function request(path, options = {}) {
@@ -57,6 +68,10 @@ export function updateDonor(id, body) {
 
 export function fetchBloodUnits() {
   return get('/blood-units')
+}
+
+export function fetchBloodUnit(id) {
+  return get(`/blood-units/${id}`)
 }
 
 export function createBloodUnit(body) {
@@ -149,6 +164,42 @@ export function createTransfusion(body) {
 
 export function updateTransfusion(id, body) {
   return put(`/transfusions/${id}`, body)
+}
+
+/** SQL stored procedures */
+export function searchDonorsSql({ bloodGroup, name } = {}) {
+  return get(`/procedures/search-donors${toQuery({ bloodGroup, name })}`)
+}
+
+export function searchBloodInventorySql({ bloodGroup, status, bankId } = {}) {
+  return get(
+    `/procedures/blood-inventory${toQuery({ bloodGroup, status, bankId })}`,
+  )
+}
+
+export function fetchWeeklyDonationReport({ startDate, endDate }) {
+  return get(
+    `/procedures/reports/weekly-donations${toQuery({ startDate, endDate })}`,
+  )
+}
+
+export function fetchMonthlyDonationReport({ startDate, endDate }) {
+  return get(
+    `/procedures/reports/monthly-donations${toQuery({ startDate, endDate })}`,
+  )
+}
+
+export function fetchTransfusionReport({ startDate, endDate }) {
+  return get(`/procedures/reports/transfusions${toQuery({ startDate, endDate })}`)
+}
+
+/** SQL views */
+export function fetchViewBloodInventory() {
+  return get('/views/blood-inventory')
+}
+
+export function fetchViewDonorDonationHistory() {
+  return get('/views/donor-donation-history')
 }
 
 export { BASE_URL }

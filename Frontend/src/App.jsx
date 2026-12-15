@@ -2,14 +2,14 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import DashboardLayout from './components/layout/DashboardLayout'
 import { AuthProvider } from './context/AuthContext'
-import { useAuth } from './hooks/useAuth'
-import { ROLE_HOME, ROLES } from './constants/roles'
+import { ROLES } from './constants/roles'
+import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import ManagerDashboard from './pages/manager/ManagerDashboard'
 import NurseDashboard from './pages/nurse/NurseDashboard'
 import LabDashboard from './pages/lab/LabDashboard'
 import ReceptionistDashboard from './pages/receptionist/ReceptionistDashboard'
-import PlaceholderPage from './pages/shared/PlaceholderPage'
+import ManagerReportsPage from './pages/manager/ManagerReportsPage'
 import {
   DonationsRecordsPage,
   DonorsRecordsPage,
@@ -22,17 +22,11 @@ import {
   TransfusionsRecordsPage,
 } from './pages/shared/resourcePages'
 
-function HomeRedirect() {
-  const { isAuthenticated, user } = useAuth()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  return <Navigate to={ROLE_HOME[user.role]} replace />
-}
-
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<HomeRedirect />} />
 
       <Route element={<ProtectedRoute allowedRoles={[ROLES.MANAGER]} />}>
         <Route path="/manager" element={<DashboardLayout />}>
@@ -42,15 +36,7 @@ function AppRoutes() {
           <Route path="hospitals" element={<HospitalsRecordsPage />} />
           <Route path="inventory" element={<InventoryRecordsPage />} />
           <Route path="requests" element={<RequestsRecordsPage />} />
-          <Route
-            path="reports"
-            element={
-              <PlaceholderPage
-                title="Reports"
-                note="Weekly and monthly report views will connect to Member 2 report APIs next."
-              />
-            }
-          />
+          <Route path="reports" element={<ManagerReportsPage />} />
         </Route>
       </Route>
 

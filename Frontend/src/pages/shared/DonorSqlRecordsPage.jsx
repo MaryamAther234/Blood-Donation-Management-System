@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import DataTable from '../../components/ui/DataTable'
+import Modal from '../../components/ui/Modal'
+import RecordForm from '../../components/ui/RecordForm'
+import RecordToolbar from '../../components/ui/RecordToolbar'
+import { BLOOD_GROUPS } from '../../constants/options'
+import { donorsResource } from '../../constants/resources'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import {
+  createDonor,
+  searchDonorsSql,
+  updateDonor,
+} from '../../services/api'
+
+const dateCell = (value) => value?.slice?.(0, 10) ?? value
+
+const columns = [
+  { key: 'Donor_ID', label: 'Donor ID' },
+  { key: 'Name', label: 'Name' },
+  { key: 'DOB', label: 'Date of Birth', render: (row) => dateCell(row.DOB) },
+  { key: 'Gender', label: 'Gender' },
+  { key: 'Blood_Group', label: 'Blood Group' },
+]
+
+function DonorSqlRecordsPage() {
+  const [name, setName] = useState('')
+  const [bloodGroup, setBloodGroup] = useState('')
+  const debouncedName = useDebouncedValue(name)
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [mode, setMode] = useState(null)
+  const [selectedRow, setSelectedRow] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    searchDonorsSql({
+      name: debouncedName.trim() || undefined,
+      bloodGroup: bloodGroup || undefined,
+    })
+      .then((result) => {
+        if (!active) return
+        setRows(Array.isArray(result) ? result : [])
+        setError('')
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!active) return
+        setError(err.message || 'SQL donor search failed.')
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [debouncedName, bloodGroup, reloadToken])
+
+  const reload = () => setReloadToken((value) => value + 1)
+
+  const openCreate = () => {
+    setSelectedRow(null)
+    setMode('create')
+  }
+
+  const openEdit = (row) => {
+    setSelectedRow(row)
+    setMode('edit')
+  }
+
+  const closeModal = () => {
+    setMode(null)
+    setSelectedRow(null)
+  }
+
+  const handleSubmit = async (payload) => {
+    if (mode === 'create') {
+      await createDonor(payload)
+    } else {
+      await updateDonor(selectedRow.Donor_ID, payload)
+    }
+    closeModal()
+    reload()
+  }
+
+  const tableColumns = [
+    ...columns,
+    {
+      key: '__actions',
+      label: 'Actions',
+      render: (row) => (
+        <button type="button" className="btn-link" onClick={() => openEdit(row)}>
+          Edit
+        </button>
+      ),
+    },
+  ]
+
+  return (
+    <section className="page-section">
+      <div className="page-section__header">
+        <div>
+          <h2>Donor Records</h2>
+          <p className="page-section__meta">
+            SQL search via <code>sp_SearchDonors</code> · {rows.length} result
+            {rows.length === 1 ? '' : 's'}
+          </p>
+        </div>
+      </div>
+
+      <RecordToolbar
+        search={name}
+        onSearchChange={setName}
+        searchPlaceholder="Search donor name (SQL LIKE)..."
+        filterLabel="Blood Group"
+        filterValue={bloodGroup}
+        onFilterChange={setBloodGroup}
+        filterOptions={BLOOD_GROUPS}
+        onAdd={openCreate}
+        addLabel="Add donor"
+      />
+
+      {loading && <p className="status-message">Running SQL donor search...</p>}
+      {error && <p className="status-message error">{error}</p>}
+      {!loading && !error && rows.length === 0 && (
+        <p className="status-message">No donors matched this SQL search.</p>
+      )}
+      {!loading && !error && rows.length > 0 && (
+        <DataTable columns={tableColumns} rows={rows} rowKey={(row) => row.Donor_ID} />
+      )}
+
+      {mode && (
+        <Modal
+          title={mode === 'create' ? 'Add donor' : 'Edit donor'}
+          onClose={closeModal}
+        >
+          <RecordForm
+            key={`${mode}-${selectedRow?.Donor_ID || 'new'}`}
+            fields={donorsResource.fields}
+            mode={mode}
+            initialValues={selectedRow}
+            onSubmit={handleSubmit}
+            onCancel={closeModal}
+            submitLabel={mode === 'create' ? 'Create' : 'Save changes'}
+          />
+        </Modal>
+      )}
+    </section>
+  )
+}
+
+export default DonorSqlRecordsPage

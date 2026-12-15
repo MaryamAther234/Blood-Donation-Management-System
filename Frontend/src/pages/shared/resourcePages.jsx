@@ -1,8 +1,6 @@
 import {
   donationsResource,
-  donorsResource,
   hospitalsResource,
-  inventoryResource,
   recipientsResource,
   requestsResource,
   staffResource,
@@ -10,13 +8,15 @@ import {
   transfusionsResource,
 } from '../../constants/resources'
 import CrudRecordsPage from './CrudRecordsPage'
+import DonorSqlRecordsPage from './DonorSqlRecordsPage'
+import InventorySqlRecordsPage from './InventorySqlRecordsPage'
 
 export function DonorsRecordsPage() {
-  return <CrudRecordsPage resource={donorsResource} />
+  return <DonorSqlRecordsPage />
 }
 
 export function InventoryRecordsPage() {
-  return <CrudRecordsPage resource={inventoryResource} />
+  return <InventorySqlRecordsPage />
 }
 
 export function RequestsRecordsPage() {

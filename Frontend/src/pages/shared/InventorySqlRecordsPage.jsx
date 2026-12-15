@@ -1,0 +1,205 @@
+import { useEffect, useState } from 'react'
+import DataTable from '../../components/ui/DataTable'
+import Modal from '../../components/ui/Modal'
+import RecordForm from '../../components/ui/RecordForm'
+import { BLOOD_GROUPS, UNIT_STATUSES } from '../../constants/options'
+import { inventoryResource } from '../../constants/resources'
+import {
+  createBloodUnit,
+  fetchBloodUnit,
+  searchBloodInventorySql,
+  updateBloodUnit,
+} from '../../services/api'
+
+const dateCell = (value) => value?.slice?.(0, 10) ?? value
+
+const columns = [
+  { key: 'Unit_ID', label: 'Unit ID' },
+  { key: 'Blood_Group', label: 'Blood Group' },
+  { key: 'Volume_ml', label: 'Volume (ml)' },
+  { key: 'Status', label: 'Status' },
+  {
+    key: 'Collection_Date',
+    label: 'Collection Date',
+    render: (row) => dateCell(row.Collection_Date),
+  },
+  {
+    key: 'Expiry_Date',
+    label: 'Expiry Date',
+    render: (row) => dateCell(row.Expiry_Date),
+  },
+  { key: 'Blood_Bank_Name', label: 'Blood Bank' },
+]
+
+function InventorySqlRecordsPage() {
+  const [bloodGroup, setBloodGroup] = useState('')
+  const [status, setStatus] = useState('')
+  const [bankId, setBankId] = useState('')
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [mode, setMode] = useState(null)
+  const [selectedRow, setSelectedRow] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    searchBloodInventorySql({
+      bloodGroup: bloodGroup || undefined,
+      status: status || undefined,
+      bankId: bankId.trim() || undefined,
+    })
+      .then((result) => {
+        if (!active) return
+        setRows(Array.isArray(result) ? result : [])
+        setError('')
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!active) return
+        setError(err.message || 'SQL inventory search failed.')
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [bloodGroup, status, bankId, reloadToken])
+
+  const reload = () => setReloadToken((value) => value + 1)
+
+  const openCreate = () => {
+    setSelectedRow(null)
+    setMode('create')
+  }
+
+  const openEdit = async (row) => {
+    try {
+      const full = await fetchBloodUnit(row.Unit_ID)
+      setSelectedRow(full)
+      setMode('edit')
+    } catch (err) {
+      setError(err.message || 'Could not load unit for editing.')
+    }
+  }
+
+  const closeModal = () => {
+    setMode(null)
+    setSelectedRow(null)
+  }
+
+  const handleSubmit = async (payload) => {
+    if (mode === 'create') {
+      await createBloodUnit(payload)
+    } else {
+      await updateBloodUnit(selectedRow.Unit_ID, payload)
+    }
+    closeModal()
+    reload()
+  }
+
+  const tableColumns = [
+    ...columns,
+    {
+      key: '__actions',
+      label: 'Actions',
+      render: (row) => (
+        <button type="button" className="btn-link" onClick={() => openEdit(row)}>
+          Edit
+        </button>
+      ),
+    },
+  ]
+
+  return (
+    <section className="page-section">
+      <div className="page-section__header">
+        <div>
+          <h2>Blood Inventory</h2>
+          <p className="page-section__meta">
+            SQL search via <code>sp_GetBloodInventory</code> · {rows.length}{' '}
+            result{rows.length === 1 ? '' : 's'}
+          </p>
+        </div>
+      </div>
+
+      <div className="record-toolbar">
+        <div className="record-toolbar__filters">
+          <label className="toolbar-filter">
+            <span>Blood Group</span>
+            <select
+              value={bloodGroup}
+              onChange={(event) => setBloodGroup(event.target.value)}
+            >
+              <option value="">All</option>
+              {BLOOD_GROUPS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="toolbar-filter">
+            <span>Status</span>
+            <select
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="">All</option>
+              {UNIT_STATUSES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <input
+            className="toolbar-input"
+            type="search"
+            value={bankId}
+            onChange={(event) => setBankId(event.target.value)}
+            placeholder="Filter by Bank ID (SQL)"
+            aria-label="Bank ID"
+          />
+        </div>
+
+        <button type="button" className="btn-primary" onClick={openCreate}>
+          Add unit
+        </button>
+      </div>
+
+      {loading && (
+        <p className="status-message">Running SQL inventory search...</p>
+      )}
+      {error && <p className="status-message error">{error}</p>}
+      {!loading && !error && rows.length === 0 && (
+        <p className="status-message">No units matched this SQL search.</p>
+      )}
+      {!loading && !error && rows.length > 0 && (
+        <DataTable columns={tableColumns} rows={rows} rowKey={(row) => row.Unit_ID} />
+      )}
+
+      {mode && (
+        <Modal
+          title={mode === 'create' ? 'Add unit' : 'Edit unit'}
+          onClose={closeModal}
+        >
+          <RecordForm
+            key={`${mode}-${selectedRow?.Unit_ID || 'new'}`}
+            fields={inventoryResource.fields}
+            mode={mode}
+            initialValues={selectedRow}
+            onSubmit={handleSubmit}
+            onCancel={closeModal}
+            submitLabel={mode === 'create' ? 'Create' : 'Save changes'}
+          />
+        </Modal>
+      )}
+    </section>
+  )
+}
+
+export default InventorySqlRecordsPage
