@@ -1,0 +1,139 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(circle at top left, rgba(193, 18, 31, 0.16), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(244, 167, 163, 0.35), transparent 45%),
+    var(--bg);
+}
+
+.login-panel {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: var(--shadow);
+}
+
+.login-brand__tag {
+  color: var(--brand-bright);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.login-brand h1 {
+  color: var(--brand-deep);
+  font-size: 1.75rem;
+  margin-bottom: 10px;
+}
+
+.login-brand__copy {
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 28px;
+  font-size: 0.95rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(193, 18, 31, 0.25);
+  border-color: var(--brand-muted);
+}
+
+.login-error {
+  color: var(--brand-bright);
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  border: none;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: var(--brand-bright);
+}
+
+.demo-accounts {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.demo-accounts__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.demo-accounts__grid {
+  display: grid;
+  gap: 8px;
+}
+
+.demo-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.demo-chip:hover {
+  border-color: var(--brand-muted);
+  background: var(--bg-soft);
+}
+
+.demo-chip strong {
+  color: var(--brand);
+  font-size: 0.9rem;
+}
+
+.demo-chip span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
