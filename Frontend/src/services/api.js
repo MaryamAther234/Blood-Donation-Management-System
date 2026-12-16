@@ -31,14 +31,35 @@ function toQuery(params = {}) {
   return text ? `?${text}` : ''
 }
 
+const STORAGE_KEY = 'bdms_auth_user'
+
+// The login token is saved together with the user (see AuthContext)
+function getToken() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? JSON.parse(raw).token || null : null
+  } catch {
+    return null
+  }
+}
+
 async function request(path, options = {}) {
+  const token = getToken()
   const response = await fetch(`${BASE_URL}${path}`, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
-    ...options,
   })
+
+  // Token expired or no longer valid -> clear the session and go to login
+  if (response.status === 401 && token) {
+    localStorage.removeItem(STORAGE_KEY)
+    window.location.assign('/login')
+  }
+
   return parseResponse(response)
 }
 
@@ -52,6 +73,11 @@ function post(path, body) {
 
 function put(path, body) {
   return request(path, { method: 'PUT', body: JSON.stringify(body) })
+}
+
+/** Authentication */
+export function loginRequest(username, password) {
+  return post('/users/login', { Username: username, Password: password })
 }
 
 export function fetchDonors() {

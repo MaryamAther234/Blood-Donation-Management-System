@@ -1,4 +1,5 @@
 
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
@@ -27,10 +28,45 @@ const viewRoutes = require('./routes/viewRoutes');
 const subqueryRoutes = require('./routes/subqueryRoutes');
 const receptionRoutes = require('./routes/receptionRoutes');
 const userRoutes = require('./routes/userRoutes');
+const { authorizeAccess, ROLES } = require('./middleware/authMiddleware');
+
+// JWT tokens cannot be signed or checked without a secret key
+if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET is missing. Add it to Backend/.env and restart.');
+    process.exit(1);
+}
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// =========================================================
+// ACCESS CONTROL (who may call which API)
+//   read  = GET requests
+//   write = POST / PUT / DELETE requests
+// Manager can do everything. Public routes: / , /api/test and
+// /api/users/login (the Users routes protect themselves).
+// =========================================================
+const { MANAGER, NURSE, LAB, RECEPTION } = ROLES;
+const ALL = [MANAGER, NURSE, LAB, RECEPTION];
+const MANAGER_ONLY = [MANAGER];
+
+const access = {
+    donors:            authorizeAccess(ALL, [MANAGER, NURSE, RECEPTION]),
+    donations:         authorizeAccess(ALL, [MANAGER, NURSE]),
+    bloodBanks:        authorizeAccess(ALL, MANAGER_ONLY),
+    staff:             authorizeAccess(MANAGER_ONLY, MANAGER_ONLY),
+    recipients:        authorizeAccess(ALL, [MANAGER, RECEPTION]),
+    hospitals:         authorizeAccess(ALL, [MANAGER, RECEPTION]),
+    bloodUnits:        authorizeAccess(ALL, [MANAGER, LAB]),
+    bloodRequests:     authorizeAccess(ALL, [MANAGER, NURSE, RECEPTION]),
+    bloodTests:        authorizeAccess(ALL, [MANAGER, LAB]),
+    transfusions:      authorizeAccess(ALL, [MANAGER, NURSE]),
+    allocates:         authorizeAccess(ALL, [MANAGER, NURSE]),
+    donorDetails:      authorizeAccess(ALL, [MANAGER, NURSE, RECEPTION]),
+    staffDetails:      authorizeAccess(MANAGER_ONLY, MANAGER_ONLY)
+};
 
 
 console.log('Checking routes...');
@@ -56,33 +92,38 @@ console.log('Lab Technician:', typeof labTechnicianRoutes);
 console.log('Manager:', typeof managerRoutes);
 console.log('Users:', typeof userRoutes);
 
-app.use('/api/donors', donorRoutes);
-app.use('/api/donations', donationRoutes);
-app.use('/api/blood-banks', bloodBankRoutes);
+app.use('/api/donors', access.donors, donorRoutes);
+app.use('/api/donations', access.donations, donationRoutes);
+app.use('/api/blood-banks', access.bloodBanks, bloodBankRoutes);
 console.log('Blood Bank API Mounted');
 app.get('/api/test', (req, res) => {
     res.send('API routing is working!');
 });
-app.use('/api/staff', staffRoutes);
-app.use('/api/recipients', recipientRoutes);
-app.use('/api/hospitals', hospitalRoutes);
-app.use('/api/blood-units', bloodUnitRoutes);
-app.use('/api/blood-requests', bloodRequestRoutes);
-app.use('/api/blood-tests', bloodTestRoutes);
-app.use('/api/transfusions', transfusionRoutes);
-app.use('/api/transfusion-units', transfusionUnitRoutes);
-app.use('/api/allocates', allocatesRoutes);
-app.use('/api/donor-phones', donorPhoneRoutes);
-app.use('/api/staff-phones', staffPhoneRoutes);
-app.use('/api/voluntary-donors', voluntaryDonorRoutes);
-app.use('/api/replacement-donors', replacementDonorRoutes);
-app.use('/api/nurses', nurseRoutes);
-app.use('/api/lab-technicians', labTechnicianRoutes);
-app.use('/api/managers', managerRoutes);
-app.use('/api/procedures', procedureRoutes);
-app.use('/api/views', viewRoutes);
-app.use('/api/subqueries', subqueryRoutes);
-app.use('/api/reception', receptionRoutes);
+app.use('/api/staff', access.staff, staffRoutes);
+app.use('/api/recipients', access.recipients, recipientRoutes);
+app.use('/api/hospitals', access.hospitals, hospitalRoutes);
+app.use('/api/blood-units', access.bloodUnits, bloodUnitRoutes);
+app.use('/api/blood-requests', access.bloodRequests, bloodRequestRoutes);
+app.use('/api/blood-tests', access.bloodTests, bloodTestRoutes);
+app.use('/api/transfusions', access.transfusions, transfusionRoutes);
+app.use('/api/transfusion-units', access.transfusions, transfusionUnitRoutes);
+app.use('/api/allocates', access.allocates, allocatesRoutes);
+app.use('/api/donor-phones', access.donorDetails, donorPhoneRoutes);
+app.use('/api/staff-phones', access.staff, staffPhoneRoutes);
+app.use('/api/voluntary-donors', access.donorDetails, voluntaryDonorRoutes);
+app.use('/api/replacement-donors', access.donorDetails, replacementDonorRoutes);
+app.use('/api/nurses', access.staff, nurseRoutes);
+app.use('/api/lab-technicians', access.staff, labTechnicianRoutes);
+app.use('/api/managers', access.staff, managerRoutes);
+// Reports: manager only. Changing a request status: same people who edit requests.
+app.use('/api/procedures/reports', access.staff);
+app.use('/api/procedures/requests', access.bloodRequests);
+app.use('/api/procedures', authorizeAccess(ALL, ALL), procedureRoutes);
+// Staff details view is manager only; the other views are open to all staff.
+app.use('/api/views/staff-details', access.staffDetails);
+app.use('/api/views', authorizeAccess(ALL, ALL), viewRoutes);
+app.use('/api/subqueries', authorizeAccess(ALL, ALL), subqueryRoutes);
+app.use('/api/reception', access.staff, receptionRoutes);
 app.use('/api/users', userRoutes);
 app.get('/api/users-test', (req, res) => {
     res.send('Users route mount point is working!');
@@ -94,7 +135,22 @@ app.get('/', (req, res) => {
     res.send('Blood Donation Management System Backend is Running!');
 });
 
-const PORT = 5000;
+// Unknown /api route -> clean JSON 404 instead of an HTML page
+app.use('/api', (req, res) => {
+    res.status(404).json({ message: 'API route not found.' });
+});
+
+// Central error handler (bad JSON body, unexpected crashes)
+app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ message: 'Request body is not valid JSON.' });
+    }
+
+    console.error('Unexpected error:', err);
+    res.status(500).json({ message: 'Internal server error.' });
+});
+
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);

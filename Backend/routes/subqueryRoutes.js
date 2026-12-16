@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const sendDbError = require('../utils/dbError');
 
 // 1. Donors With Donation History
 router.get('/donors-with-history', (req, res) => {
@@ -15,7 +16,7 @@ router.get('/donors-with-history', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -33,7 +34,7 @@ router.get('/donors-without-history', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -43,7 +44,7 @@ router.get('/available-blood', (req, res) => {
     const { bloodGroup } = req.query;
 
     if (!bloodGroup) {
-        return res.status(400).send('Blood group is required!');
+        return res.status(400).json({ message: 'bloodGroup query parameter is required (e.g. ?bloodGroup=O%2B).' });
     }
 
     const sql = `
@@ -60,7 +61,7 @@ router.get('/available-blood', (req, res) => {
     `;
 
     db.query(sql, [bloodGroup], (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -79,7 +80,7 @@ router.get('/banks-with-available-units', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -96,7 +97,7 @@ router.get('/above-average-requests', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -115,7 +116,7 @@ router.get('/tested-blood-units', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -142,7 +143,7 @@ router.get('/top-donors', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });
@@ -174,7 +175,7 @@ router.get('/transfusions-with-recipients', (req, res) => {
     `;
 
     db.query(sql, (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
         res.json(result);
     });
 });

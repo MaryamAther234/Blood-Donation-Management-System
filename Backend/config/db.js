@@ -1,21 +1,28 @@
-
 require('dotenv').config();
 
 const mysql = require('mysql2');
 
-const db = mysql.createConnection({
+// A connection POOL instead of a single connection:
+// a single connection closes after MySQL's idle timeout and the whole API
+// then fails with "Can't add new command when connection is in closed state".
+// The pool keeps several connections open and reconnects automatically.
+// db.query(sql, values, callback) works exactly the same as before.
+const db = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    allowPublicKeyRetrieval: true
+    allowPublicKeyRetrieval: true,
+    waitForConnections: true,
+    connectionLimit: 10
 });
 
-db.connect((err) => {
+db.getConnection((err, connection) => {
     if (err) {
         console.log('Database connection failed:', err.message);
     } else {
         console.log('MySQL Database Connected Successfully!');
+        connection.release();
     }
 });
 
