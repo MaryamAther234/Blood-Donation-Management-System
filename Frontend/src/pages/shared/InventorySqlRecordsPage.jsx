@@ -6,6 +6,7 @@ import { BLOOD_GROUPS, UNIT_STATUSES } from '../../constants/options'
 import { inventoryResource } from '../../constants/resources'
 import {
   createBloodUnit,
+  deleteBloodUnit,
   fetchBloodUnit,
   searchBloodInventorySql,
   updateBloodUnit,
@@ -41,6 +42,8 @@ function InventorySqlRecordsPage() {
   const [reloadToken, setReloadToken] = useState(0)
   const [mode, setMode] = useState(null)
   const [selectedRow, setSelectedRow] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -99,15 +102,46 @@ function InventorySqlRecordsPage() {
     reload()
   }
 
+  const handleDelete = async (row) => {
+    const ok = window.confirm(
+      `Delete blood unit ${row.Unit_ID}? This runs DELETE in the database.`,
+    )
+    if (!ok) return
+
+    setActionError('')
+    setDeletingId(row.Unit_ID)
+    try {
+      await deleteBloodUnit(row.Unit_ID)
+      reload()
+    } catch (err) {
+      setActionError(
+        err.message ||
+          'Delete failed. This unit may still be linked to tests or requests.',
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const tableColumns = [
     ...columns,
     {
       key: '__actions',
       label: 'Actions',
       render: (row) => (
-        <button type="button" className="btn-link" onClick={() => openEdit(row)}>
-          Edit
-        </button>
+        <div className="table-actions">
+          <button type="button" className="btn-link" onClick={() => openEdit(row)}>
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn-link btn-link--danger"
+            disabled={deletingId === row.Unit_ID}
+            onClick={() => handleDelete(row)}
+          >
+            {deletingId === row.Unit_ID ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
       ),
     },
   ]
@@ -175,6 +209,7 @@ function InventorySqlRecordsPage() {
         <p className="status-message">Running SQL inventory search...</p>
       )}
       {error && <p className="status-message error">{error}</p>}
+      {actionError && <p className="status-message error">{actionError}</p>}
       {!loading && !error && rows.length === 0 && (
         <p className="status-message">No units matched this SQL search.</p>
       )}

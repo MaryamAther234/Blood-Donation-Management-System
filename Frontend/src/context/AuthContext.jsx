@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
       }
 
       const sessionUser = {
-        email: data.user.Username,
+        username: data.user.Username,
         name: data.user.Name || data.user.Username,
         role,
         token: data.token,

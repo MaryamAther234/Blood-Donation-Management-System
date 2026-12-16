@@ -121,6 +121,22 @@
   text-decoration: underline;
 }
 
+.btn-link--danger {
+  color: var(--brand-bright);
+}
+
+.btn-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

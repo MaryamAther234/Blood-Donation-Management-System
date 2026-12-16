@@ -75,6 +75,10 @@ function put(path, body) {
   return request(path, { method: 'PUT', body: JSON.stringify(body) })
 }
 
+function del(path) {
+  return request(path, { method: 'DELETE' })
+}
+
 /** Authentication */
 export function loginRequest(username, password) {
   return post('/users/login', { Username: username, Password: password })
@@ -90,6 +94,10 @@ export function createDonor(body) {
 
 export function updateDonor(id, body) {
   return put(`/donors/${id}`, body)
+}
+
+export function deleteDonor(id) {
+  return del(`/donors/${id}`)
 }
 
 export function fetchBloodUnits() {
@@ -108,6 +116,10 @@ export function updateBloodUnit(id, body) {
   return put(`/blood-units/${id}`, body)
 }
 
+export function deleteBloodUnit(id) {
+  return del(`/blood-units/${id}`)
+}
+
 export function fetchBloodRequests() {
   return get('/blood-requests')
 }
@@ -118,6 +130,10 @@ export function createBloodRequest(body) {
 
 export function updateBloodRequest(id, body) {
   return put(`/blood-requests/${id}`, body)
+}
+
+export function deleteBloodRequest(id) {
+  return del(`/blood-requests/${id}`)
 }
 
 export function fetchRecipients() {
@@ -132,6 +148,10 @@ export function updateRecipient(id, body) {
   return put(`/recipients/${id}`, body)
 }
 
+export function deleteRecipient(id) {
+  return del(`/recipients/${id}`)
+}
+
 export function fetchStaff() {
   return get('/staff')
 }
@@ -142,6 +162,10 @@ export function createStaff(body) {
 
 export function updateStaff(id, body) {
   return put(`/staff/${id}`, body)
+}
+
+export function deleteStaff(id) {
+  return del(`/staff/${id}`)
 }
 
 export function fetchHospitals() {
@@ -156,6 +180,10 @@ export function updateHospital(id, body) {
   return put(`/hospitals/${id}`, body)
 }
 
+export function deleteHospital(id) {
+  return del(`/hospitals/${id}`)
+}
+
 export function fetchDonations() {
   return get('/donations')
 }
@@ -166,6 +194,10 @@ export function createDonation(body) {
 
 export function updateDonation(id, body) {
   return put(`/donations/${id}`, body)
+}
+
+export function deleteDonation(id) {
+  return del(`/donations/${id}`)
 }
 
 export function fetchBloodTests() {
@@ -180,6 +212,10 @@ export function updateBloodTest(id, body) {
   return put(`/blood-tests/${id}`, body)
 }
 
+export function deleteBloodTest(id) {
+  return del(`/blood-tests/${id}`)
+}
+
 export function fetchTransfusions() {
   return get('/transfusions')
 }
@@ -190,6 +226,10 @@ export function createTransfusion(body) {
 
 export function updateTransfusion(id, body) {
   return put(`/transfusions/${id}`, body)
+}
+
+export function deleteTransfusion(id) {
+  return del(`/transfusions/${id}`)
 }
 
 /** SQL stored procedures */

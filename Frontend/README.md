@@ -19,20 +19,22 @@ Backend should be running at `http://localhost:5000`.
 - **Login** (`/login`) — demo accounts for 4 roles (mock auth for now)  
 - **Role dashboards** — Manager, Nurse, Lab Technician, Receptionist  
 - **Sidebar** — role menus, collapse/expand  
-- **Tables + Add/Edit forms** — donors, units, requests, staff, hospitals, etc.  
+- **Tables + Add/Edit/Delete** — donors, units, requests, staff, hospitals, etc. (Delete calls backend `DELETE` APIs)  
 - **SQL search** — Donors use `sp_SearchDonors`; Inventory uses `sp_GetBloodInventory`  
 - **Manager Reports** — weekly / monthly donations + transfusions (SQL procedures)
 
-## Demo logins (temporary)
+## Demo logins (Users table / seed script)
 
-| Role | Email | Password |
-|------|-------|----------|
-| Manager | `manager@bloodbank.local` | `manager123` |
-| Nurse | `nurse@bloodbank.local` | `nurse123` |
-| Lab Technician | `lab@bloodbank.local` | `lab123` |
-| Receptionist | `reception@bloodbank.local` | `reception123` |
+Login uses **Username + Password** (same as Backend `POST /api/users/login`).
 
-When Backend JWT login is ready, we will replace this mock login.
+| Role | Username | Password |
+|------|----------|----------|
+| Manager | `manager@bloodbank.local` | `Manager@123` |
+| Nurse | `nurse@bloodbank.local` | `Nurse@1234` |
+| Lab Technician | `lab@bloodbank.local` | `LabTech@123` |
+| Receptionist | `reception@bloodbank.local` | `Reception@123` |
+
+Run `node scripts/seedUsers.js` in Backend first if these accounts are missing.
 
 ## Folder map (quick)
 
@@ -63,8 +65,6 @@ When Backend JWT login is ready, we will replace this mock login.
 
 ## Not done yet (Frontend)
 
-- Real JWT login (waiting on Backend)  
-- Delete buttons (if required)  
 - Extra tables (phones, voluntary/replacement donors, etc.) if needed  
 - Full page testing with live DB data  
 

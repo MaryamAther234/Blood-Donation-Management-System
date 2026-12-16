@@ -26,13 +26,17 @@ function CrudRecordsPage({ resource }) {
 
   const [mode, setMode] = useState(null)
   const [selectedRow, setSelectedRow] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   const openCreate = () => {
+    setActionError('')
     setSelectedRow(null)
     setMode('create')
   }
 
   const openEdit = (row) => {
+    setActionError('')
     setSelectedRow(row)
     setMode('edit')
   }
@@ -53,19 +57,51 @@ function CrudRecordsPage({ resource }) {
     reload()
   }
 
+  const handleDelete = async (row) => {
+    const id = row[resource.idKey]
+    const ok = window.confirm(
+      `Delete record ${id}? This runs DELETE in the database and cannot be undone.`,
+    )
+    if (!ok) return
+
+    setActionError('')
+    setDeletingId(id)
+    try {
+      await resource.deleteRecord(id)
+      reload()
+    } catch (err) {
+      setActionError(
+        err.message ||
+          'Delete failed. The record may still be used by other tables.',
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const columns = [
     ...resource.columns,
     {
       key: '__actions',
       label: 'Actions',
       render: (row) => (
-        <button
-          type="button"
-          className="btn-link"
-          onClick={() => openEdit(row)}
-        >
-          Edit
-        </button>
+        <div className="table-actions">
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => openEdit(row)}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn-link btn-link--danger"
+            disabled={deletingId === row[resource.idKey]}
+            onClick={() => handleDelete(row)}
+          >
+            {deletingId === row[resource.idKey] ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
       ),
     },
   ]
@@ -93,6 +129,7 @@ function CrudRecordsPage({ resource }) {
 
       {loading && <p className="status-message">Loading records...</p>}
       {error && <p className="status-message error">{error}</p>}
+      {actionError && <p className="status-message error">{actionError}</p>}
 
       {!loading && !error && filteredRows.length === 0 && (
         <p className="status-message">No records match your filters.</p>

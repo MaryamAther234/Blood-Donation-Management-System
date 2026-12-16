@@ -8,6 +8,7 @@ import { donorsResource } from '../../constants/resources'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import {
   createDonor,
+  deleteDonor,
   searchDonorsSql,
   updateDonor,
 } from '../../services/api'
@@ -32,6 +33,8 @@ function DonorSqlRecordsPage() {
   const [reloadToken, setReloadToken] = useState(0)
   const [mode, setMode] = useState(null)
   const [selectedRow, setSelectedRow] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -84,15 +87,46 @@ function DonorSqlRecordsPage() {
     reload()
   }
 
+  const handleDelete = async (row) => {
+    const ok = window.confirm(
+      `Delete donor ${row.Donor_ID}? This runs DELETE in the database.`,
+    )
+    if (!ok) return
+
+    setActionError('')
+    setDeletingId(row.Donor_ID)
+    try {
+      await deleteDonor(row.Donor_ID)
+      reload()
+    } catch (err) {
+      setActionError(
+        err.message ||
+          'Delete failed. This donor may still be linked to donations.',
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const tableColumns = [
     ...columns,
     {
       key: '__actions',
       label: 'Actions',
       render: (row) => (
-        <button type="button" className="btn-link" onClick={() => openEdit(row)}>
-          Edit
-        </button>
+        <div className="table-actions">
+          <button type="button" className="btn-link" onClick={() => openEdit(row)}>
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn-link btn-link--danger"
+            disabled={deletingId === row.Donor_ID}
+            onClick={() => handleDelete(row)}
+          >
+            {deletingId === row.Donor_ID ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
       ),
     },
   ]
@@ -123,6 +157,7 @@ function DonorSqlRecordsPage() {
 
       {loading && <p className="status-message">Running SQL donor search...</p>}
       {error && <p className="status-message error">{error}</p>}
+      {actionError && <p className="status-message error">{actionError}</p>}
       {!loading && !error && rows.length === 0 && (
         <p className="status-message">No donors matched this SQL search.</p>
       )}

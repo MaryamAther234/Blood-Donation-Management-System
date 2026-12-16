@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 function LoginPage() {
   const { login, isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState(DEMO_USERS[0].email)
+  const [username, setUsername] = useState(DEMO_USERS[0].username)
   const [password, setPassword] = useState(DEMO_USERS[0].password)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -19,7 +19,7 @@ function LoginPage() {
     event.preventDefault()
     setError('')
     setSubmitting(true)
-    const result = await login(email, password)
+    const result = await login(username, password)
     setSubmitting(false)
     if (!result.ok) {
       setError(result.message)
@@ -29,7 +29,7 @@ function LoginPage() {
   }
 
   const fillDemo = (account) => {
-    setEmail(account.email)
+    setUsername(account.username)
     setPassword(account.password)
     setError('')
   }
@@ -66,18 +66,18 @@ function LoginPage() {
               <p className="login-brand__tag">Staff portal</p>
               <h1>Sign in</h1>
               <p className="login-brand__copy">
-                Sign in with your staff account, or pick one of the demo
-                role accounts below.
+                Use your username and password from the Users table, or pick a
+                demo account below.
               </p>
             </div>
 
             <form className="login-form" onSubmit={handleSubmit}>
               <label className="field">
-                <span>Email</span>
+                <span>Username</span>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   autoComplete="username"
                   required
                 />
@@ -106,13 +106,13 @@ function LoginPage() {
               <div className="demo-accounts__grid">
                 {DEMO_USERS.map((account) => (
                   <button
-                    key={account.email}
+                    key={account.username}
                     type="button"
                     className="demo-chip"
                     onClick={() => fillDemo(account)}
                   >
                     <strong>{account.role}</strong>
-                    <span>{account.email}</span>
+                    <span>{account.username}</span>
                   </button>
                 ))}
               </div>

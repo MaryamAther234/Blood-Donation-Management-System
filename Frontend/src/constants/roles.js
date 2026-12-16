@@ -12,28 +12,28 @@ export const ROLE_HOME = {
   [ROLES.RECEPTIONIST]: '/receptionist',
 }
 
-/** Demo accounts (created in the database by Backend/scripts/seedUsers.js) */
+/** Demo accounts (Users.Username from Backend/scripts/seedUsers.js) */
 export const DEMO_USERS = [
   {
-    email: 'manager@bloodbank.local',
+    username: 'manager@bloodbank.local',
     password: 'Manager@123',
     name: 'Ayesha Manager',
     role: ROLES.MANAGER,
   },
   {
-    email: 'nurse@bloodbank.local',
+    username: 'nurse@bloodbank.local',
     password: 'Nurse@1234',
     name: 'Sara Nurse',
     role: ROLES.NURSE,
   },
   {
-    email: 'lab@bloodbank.local',
+    username: 'lab@bloodbank.local',
     password: 'LabTech@123',
     name: 'Omar Lab Tech',
     role: ROLES.LAB,
   },
   {
-    email: 'reception@bloodbank.local',
+    username: 'reception@bloodbank.local',
     password: 'Reception@123',
     name: 'Hina Reception',
     role: ROLES.RECEPTIONIST,
