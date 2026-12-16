@@ -1,13 +1,17 @@
-
 const express = require('express');
 const db = require('../config/db');
+const sendDbError = require('./dbError');
+
+// Empty text boxes arrive as "" - store them as NULL so optional columns
+// stay empty and required columns are rejected by the NOT NULL rule.
+const clean = (value) => (value === '' ? null : value);
 
 function createCrudRouter(table, primaryKeys, columns) {
     const router = express.Router();
 
     const keyPath = '/' + primaryKeys.map(key => ':' + key).join('/');
 
-    const getWhere = (req) => {
+    const getWhere = () => {
         return primaryKeys.map(key => `${key} = ?`).join(' AND ');
     };
 
@@ -18,20 +22,20 @@ function createCrudRouter(table, primaryKeys, columns) {
     // GET ALL RECORDS
     router.get('/', (req, res) => {
         db.query(`SELECT * FROM ${table}`, (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
             res.json(result);
         });
     });
 
     // GET ONE RECORD
     router.get(keyPath, (req, res) => {
-        const sql = `SELECT * FROM ${table} WHERE ${getWhere(req)}`;
+        const sql = `SELECT * FROM ${table} WHERE ${getWhere()}`;
 
         db.query(sql, getValues(req), (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             if (result.length === 0) {
-                return res.status(404).send('Record not found!');
+                return res.status(404).json({ message: 'Record not found!' });
             }
 
             res.json(result[0]);
@@ -40,7 +44,19 @@ function createCrudRouter(table, primaryKeys, columns) {
 
     // INSERT RECORD
     router.post('/', (req, res) => {
-        const values = columns.map(column => req.body[column]);
+        // req.body is undefined in Express 5 when no JSON body was sent
+        const body = req.body || {};
+
+        const missingKeys = primaryKeys.filter(
+            key => body[key] === undefined || body[key] === null || body[key] === ''
+        );
+        if (missingKeys.length > 0) {
+            return res.status(400).json({
+                message: `Missing required field(s): ${missingKeys.join(', ')}`
+            });
+        }
+
+        const values = columns.map(column => clean(body[column]));
 
         const sql = `
             INSERT INTO ${table} (${columns.join(', ')})
@@ -48,7 +64,7 @@ function createCrudRouter(table, primaryKeys, columns) {
         `;
 
         db.query(sql, values, (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             res.status(201).send('Record inserted successfully!');
         });
@@ -61,19 +77,33 @@ function createCrudRouter(table, primaryKeys, columns) {
         );
 
         router.put(keyPath, (req, res) => {
-            const values = updateColumns.map(column => req.body[column]);
+            const body = req.body || {};
+
+            // Only update the fields that were actually sent,
+            // so a partial request cannot wipe other columns to NULL.
+            const sentColumns = updateColumns.filter(
+                column => body[column] !== undefined
+            );
+
+            if (sentColumns.length === 0) {
+                return res.status(400).json({
+                    message: `Nothing to update. Send at least one of: ${updateColumns.join(', ')}`
+                });
+            }
+
+            const values = sentColumns.map(column => clean(body[column]));
 
             const sql = `
                 UPDATE ${table}
-                SET ${updateColumns.map(column => `${column} = ?`).join(', ')}
-                WHERE ${getWhere(req)}
+                SET ${sentColumns.map(column => `${column} = ?`).join(', ')}
+                WHERE ${getWhere()}
             `;
 
             db.query(sql, [...values, ...getValues(req)], (err, result) => {
-                if (err) return res.status(500).send(err.message);
+                if (err) return sendDbError(res, err);
 
                 if (result.affectedRows === 0) {
-                    return res.status(404).send('Record not found or unchanged!');
+                    return res.status(404).json({ message: 'Record not found!' });
                 }
 
                 res.send('Record updated successfully!');
@@ -83,13 +113,13 @@ function createCrudRouter(table, primaryKeys, columns) {
 
     // DELETE RECORD
     router.delete(keyPath, (req, res) => {
-        const sql = `DELETE FROM ${table} WHERE ${getWhere(req)}`;
+        const sql = `DELETE FROM ${table} WHERE ${getWhere()}`;
 
         db.query(sql, getValues(req), (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             if (result.affectedRows === 0) {
-                return res.status(404).send('Record not found!');
+                return res.status(404).json({ message: 'Record not found!' });
             }
 
             res.send('Record deleted successfully!');

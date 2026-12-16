@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const express = require('express');
 const db = require('../config/db');
+const sendDbError = require('../utils/dbError');
 const bcrypt = require('bcryptjs');
 
 const {
@@ -44,11 +45,17 @@ const validateStaff = (Staff_ID, Role, callback) => {
 
 // CREATE USER ACCOUNT
 const createUser = (req, res) => {
-    const { Username, Password, Role, Staff_ID } = req.body;
+    const { Username, Password, Role, Staff_ID } = req.body || {};
 
     if (!Username || !Password || !Role || !Staff_ID) {
         return res.status(400).json({
             message: 'All required fields must be provided!'
+        });
+    }
+
+    if (typeof Username !== 'string' || typeof Password !== 'string') {
+        return res.status(400).json({
+            message: 'Username and Password must be text!'
         });
     }
 
@@ -65,7 +72,7 @@ const createUser = (req, res) => {
     }
 
     validateStaff(Staff_ID, Role, async (err, isValid) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
 
         if (!isValid) {
             return res.status(400).json({
@@ -86,7 +93,7 @@ const createUser = (req, res) => {
                 sql,
                 [Username, Password_Hash, Role, Staff_ID],
                 (err, result) => {
-                    if (err) return res.status(500).send(err.message);
+                    if (err) return sendDbError(res, err);
 
                     res.status(201).json({
                         message: 'User created successfully!',
@@ -96,7 +103,7 @@ const createUser = (req, res) => {
             );
 
         } catch (err) {
-            res.status(500).send(err.message);
+            sendDbError(res, err);
         }
     });
 };
@@ -106,10 +113,10 @@ const createUser = (req, res) => {
 // All further accounts require Manager authentication.
 router.post('/register', (req, res) => {
     db.query('SELECT COUNT(*) AS total FROM Users', (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
 
         if (result[0].total === 0) {
-            if (req.body.Role !== 'manager') {
+            if ((req.body || {}).Role !== 'manager') {
                 return res.status(400).json({
                     message: 'The first account must be a Manager!'
                 });
@@ -128,23 +135,27 @@ router.post('/register', (req, res) => {
 
 // USER LOGIN
 router.post('/login', (req, res) => {
-    const { Username, Password } = req.body;
+    const { Username, Password } = req.body || {};
 
-    if (!Username || !Password) {
+    if (
+        !Username || !Password ||
+        typeof Username !== 'string' || typeof Password !== 'string'
+    ) {
         return res.status(400).json({
             message: 'Username and Password are required!'
         });
     }
 
     const sql = `
-        SELECT User_ID, Username, Password_Hash,
-               Role, Staff_ID, Is_Active
-        FROM Users
-        WHERE Username = ?
+        SELECT U.User_ID, U.Username, U.Password_Hash,
+               U.Role, U.Staff_ID, U.Is_Active, S.Name
+        FROM Users U
+        JOIN Staff S ON U.Staff_ID = S.Staff_ID
+        WHERE U.Username = ?
     `;
 
     db.query(sql, [Username], async (err, result) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return sendDbError(res, err);
 
         if (result.length === 0) {
             return res.status(401).json({
@@ -185,12 +196,13 @@ router.post('/login', (req, res) => {
                     User_ID: user.User_ID,
                     Username: user.Username,
                     Role: user.Role,
-                    Staff_ID: user.Staff_ID
+                    Staff_ID: user.Staff_ID,
+                    Name: user.Name
                 }
             });
 
         } catch (err) {
-            res.status(500).send(err.message);
+            sendDbError(res, err);
         }
     });
 });
@@ -208,7 +220,7 @@ router.get(
         `;
 
         db.query(sql, (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             res.json(result);
         });
@@ -229,7 +241,7 @@ router.get(
         `;
 
         db.query(sql, [req.params.User_ID], (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             if (result.length === 0) {
                 return res.status(404).send('User not found!');
@@ -246,7 +258,7 @@ router.put(
     authenticate,
     authorizeRoles('manager'),
     (req, res) => {
-        const { Username, Password, Role, Staff_ID, Is_Active } = req.body;
+        const { Username, Password, Role, Staff_ID, Is_Active } = req.body || {};
 
         if (!Username || !Role || !Staff_ID) {
             return res.status(400).send('Required fields are missing!');
@@ -257,7 +269,7 @@ router.put(
         }
 
         validateStaff(Staff_ID, Role, async (err, isValid) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             if (!isValid) {
                 return res.status(400).send(
@@ -305,7 +317,7 @@ router.put(
                 }
 
                 db.query(sql, values, (err, result) => {
-                    if (err) return res.status(500).send(err.message);
+                    if (err) return sendDbError(res, err);
 
                     if (result.affectedRows === 0) {
                         return res.status(404).send('User not found!');
@@ -315,7 +327,7 @@ router.put(
                 });
 
             } catch (err) {
-                res.status(500).send(err.message);
+                sendDbError(res, err);
             }
         });
     }
@@ -336,7 +348,7 @@ router.delete(
         const sql = 'DELETE FROM Users WHERE User_ID = ?';
 
         db.query(sql, [req.params.User_ID], (err, result) => {
-            if (err) return res.status(500).send(err.message);
+            if (err) return sendDbError(res, err);
 
             if (result.affectedRows === 0) {
                 return res.status(404).send('User not found!');

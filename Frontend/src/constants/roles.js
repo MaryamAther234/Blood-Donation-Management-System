@@ -12,29 +12,29 @@ export const ROLE_HOME = {
   [ROLES.RECEPTIONIST]: '/receptionist',
 }
 
-/** Demo accounts until Member 2 ships JWT login */
+/** Demo accounts (created in the database by Backend/scripts/seedUsers.js) */
 export const DEMO_USERS = [
   {
     email: 'manager@bloodbank.local',
-    password: 'manager123',
+    password: 'Manager@123',
     name: 'Ayesha Manager',
     role: ROLES.MANAGER,
   },
   {
     email: 'nurse@bloodbank.local',
-    password: 'nurse123',
+    password: 'Nurse@1234',
     name: 'Sara Nurse',
     role: ROLES.NURSE,
   },
   {
     email: 'lab@bloodbank.local',
-    password: 'lab123',
+    password: 'LabTech@123',
     name: 'Omar Lab Tech',
     role: ROLES.LAB,
   },
   {
     email: 'reception@bloodbank.local',
-    password: 'reception123',
+    password: 'Reception@123',
     name: 'Hina Reception',
     role: ROLES.RECEPTIONIST,
   },

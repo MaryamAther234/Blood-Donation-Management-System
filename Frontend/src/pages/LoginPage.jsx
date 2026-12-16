@@ -9,15 +9,18 @@ function LoginPage() {
   const [email, setEmail] = useState(DEMO_USERS[0].email)
   const [password, setPassword] = useState(DEMO_USERS[0].password)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   if (isAuthenticated) {
     return <Navigate to={ROLE_HOME[user.role]} replace />
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-    const result = login(email, password)
+    setSubmitting(true)
+    const result = await login(email, password)
+    setSubmitting(false)
     if (!result.ok) {
       setError(result.message)
       return
@@ -63,8 +66,8 @@ function LoginPage() {
               <p className="login-brand__tag">Staff portal</p>
               <h1>Sign in</h1>
               <p className="login-brand__copy">
-                Choose a demo role account for now. Backend JWT login will
-                replace this later.
+                Sign in with your staff account, or pick one of the demo
+                role accounts below.
               </p>
             </div>
 
@@ -93,8 +96,8 @@ function LoginPage() {
 
               {error && <p className="login-error">{error}</p>}
 
-              <button type="submit" className="btn-primary">
-                Sign in
+              <button type="submit" className="btn-primary" disabled={submitting}>
+                {submitting ? 'Signing in...' : 'Sign in'}
               </button>
             </form>
 

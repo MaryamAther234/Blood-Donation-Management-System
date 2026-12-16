@@ -4,6 +4,8 @@ const router = express.Router();
 
 console.log('Blood Bank Routes File Loaded');
 const db = require('../config/db');
+const sendDbError = require('../utils/dbError');
+const { rejectMissing, isValidDate } = require('../utils/validate');
 
 // 1. Display Blood Banks
 router.get('/', (req, res) => {
@@ -11,16 +13,33 @@ router.get('/', (req, res) => {
 
     db.query(sql, (err, result) => {
         if (err) {
-            return res.status(500).send(err.message);
+            return sendDbError(res, err);
         }
 
         res.json(result);
     });
 });
 
+// 1b. Display One Blood Bank
+router.get('/:id', (req, res) => {
+    db.query('SELECT * FROM Blood_Bank WHERE Bank_ID = ?', [req.params.id], (err, result) => {
+        if (err) {
+            return sendDbError(res, err);
+        }
+
+        if (result.length === 0) {
+            return res.status(404).json({ message: 'Blood bank not found!' });
+        }
+
+        res.json(result[0]);
+    });
+});
+
 // 2. Insert Blood Bank
 router.post('/', (req, res) => {
-    const { Bank_ID, Name, Address, Phone } = req.body;
+    const { Bank_ID, Name, Address, Phone } = req.body || {};
+
+    if (rejectMissing(res, req.body, ['Bank_ID', 'Name', 'Address', 'Phone'])) return;
 
     const sql = `
         INSERT INTO Blood_Bank
@@ -30,7 +49,7 @@ router.post('/', (req, res) => {
 
     db.query(sql, [Bank_ID, Name, Address, Phone], (err, result) => {
         if (err) {
-            return res.status(500).send(err.message);
+            return sendDbError(res, err);
         }
 
         res.status(201).send('Blood bank added successfully!');
@@ -39,7 +58,9 @@ router.post('/', (req, res) => {
 
 // 3. Update Blood Bank
 router.put('/:id', (req, res) => {
-    const { Name, Address, Phone } = req.body;
+    const { Name, Address, Phone } = req.body || {};
+
+    if (rejectMissing(res, req.body, ['Name', 'Address', 'Phone'])) return;
 
     const sql = `
         UPDATE Blood_Bank
@@ -49,11 +70,11 @@ router.put('/:id', (req, res) => {
 
     db.query(sql, [Name, Address, Phone, req.params.id], (err, result) => {
         if (err) {
-            return res.status(500).send(err.message);
+            return sendDbError(res, err);
         }
 
         if (result.affectedRows === 0) {
-            return res.status(404).send('Blood bank not found!');
+            return res.status(404).json({ message: 'Blood bank not found!' });
         }
 
         res.send('Blood bank updated successfully!');
@@ -66,11 +87,11 @@ router.delete('/:id', (req, res) => {
 
     db.query(sql, [req.params.id], (err, result) => {
         if (err) {
-            return res.status(500).send(err.message);
+            return sendDbError(res, err);
         }
 
         if (result.affectedRows === 0) {
-            return res.status(404).send('Blood bank not found!');
+            return res.status(404).json({ message: 'Blood bank not found!' });
         }
 
         res.send('Blood bank deleted successfully!');

@@ -1,6 +1,7 @@
 
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const sendDbError = require('../utils/dbError');
 
 // AUTHENTICATION
 const authenticate = (req, res, next) => {
@@ -28,7 +29,7 @@ const authenticate = (req, res, next) => {
 
         db.query(sql, [decoded.User_ID], (err, result) => {
             if (err) {
-                return res.status(500).send(err.message);
+                return sendDbError(res, err);
             }
 
             if (
@@ -68,7 +69,29 @@ const authorizeRoles = (...allowedRoles) => {
     };
 };
 
+// ROLE NAMES (same values as the Users.Role column in the database)
+const ROLES = {
+    MANAGER: 'manager',
+    NURSE: 'nurse',
+    LAB: 'lab_technician',
+    RECEPTION: 'reception'
+};
+
+// ONE-LINE PROTECTION FOR A WHOLE ROUTE GROUP
+// 1) authenticate        -> the request must carry a valid JWT token
+// 2) check the user role -> readRoles for GET requests,
+//                           writeRoles for POST / PUT / DELETE
+const authorizeAccess = (readRoles, writeRoles) => [
+    authenticate,
+    (req, res, next) => {
+        const isRead = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+        authorizeRoles(...(isRead ? readRoles : writeRoles))(req, res, next);
+    }
+];
+
 module.exports = {
     authenticate,
-    authorizeRoles
+    authorizeRoles,
+    authorizeAccess,
+    ROLES
 };
