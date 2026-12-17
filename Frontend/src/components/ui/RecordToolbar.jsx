@@ -24,17 +24,20 @@ function RecordToolbar({
         {filterLabel && (
           <label className="toolbar-filter">
             <span>{filterLabel}</span>
-            <select
-              value={filterValue}
-              onChange={(event) => onFilterChange(event.target.value)}
-            >
-              <option value="">All</option>
-              {filterOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="select-shell select-shell--compact">
+              <select
+                className="select-control"
+                value={filterValue}
+                onChange={(event) => onFilterChange(event.target.value)}
+              >
+                <option value="">All</option>
+                {filterOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
         )}
       </div>

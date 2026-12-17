@@ -1,4 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import {
+  getPasswordRuleStatus,
+  validateField,
+  validateFormValues,
+} from '../../utils/validation'
 
 function toInputValue(field, value) {
   if (value == null) return ''
@@ -15,6 +20,26 @@ function buildInitialValues(fields, initialValues, mode) {
   return values
 }
 
+function PasswordChecklist({ password }) {
+  const rules = useMemo(() => getPasswordRuleStatus(password), [password])
+
+  return (
+    <ul className="password-checklist" aria-label="Password requirements">
+      {rules.map((rule) => (
+        <li
+          key={rule.id}
+          className={`password-checklist__item ${rule.ok ? 'is-ok' : 'is-pending'}`}
+        >
+          <span className="password-checklist__mark" aria-hidden="true">
+            {rule.ok ? '✓' : '·'}
+          </span>
+          <span>{rule.label}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLabel }) {
   const visibleFields = fields.filter(
     (field) => !(mode === 'edit' && field.createOnly),
@@ -22,16 +47,50 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
   const [values, setValues] = useState(() =>
     buildInitialValues(fields, initialValues, mode),
   )
+  const [errors, setErrors] = useState({})
+  const [touched, setTouched] = useState({})
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const [attempted, setAttempted] = useState(false)
 
-  const handleChange = (name, value) => {
-    setValues((current) => ({ ...current, [name]: value }))
+  const showError = (name) => Boolean((touched[name] || attempted) && errors[name])
+
+  const setFieldError = (fieldName, message) => {
+    setErrors((current) => {
+      const next = { ...current }
+      if (message) next[fieldName] = message
+      else delete next[fieldName]
+      return next
+    })
+  }
+
+  const handleChange = (field, value) => {
+    const nextValues = { ...values, [field.name]: value }
+    setValues(nextValues)
+    if (formError) setFormError('')
+    if (touched[field.name] || attempted) {
+      setFieldError(field.name, validateField(field, value))
+    }
+  }
+
+  const handleBlur = (field) => {
+    setTouched((current) => ({ ...current, [field.name]: true }))
+    setFieldError(field.name, validateField(field, values[field.name]))
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setFormError('')
+    setAttempted(true)
+
+    const nextErrors = validateFormValues(visibleFields, values)
+    setErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFormError('Please fix the highlighted fields before saving.')
+      return
+    }
+
     setSaving(true)
 
     try {
@@ -58,42 +117,84 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
   }
 
   return (
-    <form className="record-form" onSubmit={handleSubmit}>
+    <form className="record-form" onSubmit={handleSubmit} noValidate>
       <div className="record-form__grid">
-        {visibleFields.map((field) => (
-          <label key={field.name} className="field">
-            <span>
-              {field.label}
-              {field.required ? ' *' : ''}
-            </span>
+        {visibleFields.map((field, index) => {
+          const invalid = showError(field.name)
+          const isPassword = field.type === 'password' || field.validate === 'password'
+          const controlId = `field-${field.name}`
+          const errorId = `${controlId}-error`
 
-            {field.type === 'select' ? (
-              <select
-                value={values[field.name] ?? ''}
-                onChange={(event) => handleChange(field.name, event.target.value)}
-                required={field.required}
-              >
-                <option value="">Select...</option>
-                {field.options.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type={field.type || 'text'}
-                value={values[field.name] ?? ''}
-                onChange={(event) => handleChange(field.name, event.target.value)}
-                required={field.required}
-                maxLength={field.maxLength}
-              />
-            )}
-          </label>
-        ))}
+          return (
+            <div
+              key={field.name}
+              className={`field field--animated ${invalid ? 'field--invalid' : ''} ${
+                field.fullWidth ? 'field--full' : ''
+              }`}
+              style={{ '--field-delay': `${index * 35}ms` }}
+            >
+              <label htmlFor={controlId} className="field__label">
+                {field.label}
+                {field.required ? <span className="field__required"> *</span> : null}
+              </label>
+
+              {field.type === 'select' ? (
+                <div className={`select-shell ${invalid ? 'is-invalid' : ''}`}>
+                  <select
+                    id={controlId}
+                    className="select-control"
+                    value={values[field.name] ?? ''}
+                    onChange={(event) => handleChange(field, event.target.value)}
+                    onBlur={() => handleBlur(field)}
+                    required={field.required}
+                    aria-invalid={invalid}
+                    aria-describedby={invalid ? errorId : undefined}
+                  >
+                    <option value="">Select {field.label.toLowerCase()}…</option>
+                    {field.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <input
+                  id={controlId}
+                  className={`text-control ${invalid ? 'is-invalid' : ''}`}
+                  type={field.type || 'text'}
+                  value={values[field.name] ?? ''}
+                  onChange={(event) => handleChange(field, event.target.value)}
+                  onBlur={() => handleBlur(field)}
+                  required={field.required}
+                  maxLength={field.maxLength}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? errorId : undefined}
+                  autoComplete={isPassword ? 'new-password' : undefined}
+                />
+              )}
+
+              {isPassword ? (
+                <PasswordChecklist password={values[field.name] ?? ''} />
+              ) : null}
+
+              {invalid ? (
+                <span id={errorId} className="field-hint field-hint--error" role="alert">
+                  {errors[field.name]}
+                </span>
+              ) : field.hint ? (
+                <span className="field-hint field-hint--muted">{field.hint}</span>
+              ) : null}
+            </div>
+          )
+        })}
       </div>
 
-      {formError && <p className="status-message error">{formError}</p>}
+      {formError ? (
+        <p className="status-message error status-message--pulse" role="alert">
+          {formError}
+        </p>
+      ) : null}
 
       <div className="record-form__actions">
         <button type="button" className="btn-ghost" onClick={onCancel} disabled={saving}>

@@ -162,32 +162,38 @@ function InventorySqlRecordsPage() {
         <div className="record-toolbar__filters">
           <label className="toolbar-filter">
             <span>Blood Group</span>
-            <select
-              value={bloodGroup}
-              onChange={(event) => setBloodGroup(event.target.value)}
-            >
-              <option value="">All</option>
-              {BLOOD_GROUPS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="select-shell select-shell--compact">
+              <select
+                className="select-control"
+                value={bloodGroup}
+                onChange={(event) => setBloodGroup(event.target.value)}
+              >
+                <option value="">All</option>
+                {BLOOD_GROUPS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
 
           <label className="toolbar-filter">
             <span>Status</span>
-            <select
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              <option value="">All</option>
-              {UNIT_STATUSES.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="select-shell select-shell--compact">
+              <select
+                className="select-control"
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+              >
+                <option value="">All</option>
+                {UNIT_STATUSES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
 
           <input
