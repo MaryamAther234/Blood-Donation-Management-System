@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const express = require('express');
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
+const validatePasswordWithSql = require('../utils/validatePasswordSql');
 const bcrypt = require('bcryptjs');
 
 const {
@@ -59,12 +60,6 @@ const createUser = (req, res) => {
         });
     }
 
-    if (Password.length < 8) {
-        return res.status(400).json({
-            message: 'Password must contain at least 8 characters!'
-        });
-    }
-
     if (!roleMapping[Role]) {
         return res.status(400).json({
             message: 'Invalid user role!'
@@ -81,6 +76,9 @@ const createUser = (req, res) => {
         }
 
         try {
+            // Enforce password rules in MySQL before hashing
+            await validatePasswordWithSql(db, Password);
+
             const Password_Hash = await bcrypt.hash(Password, 10);
 
             const sql = `

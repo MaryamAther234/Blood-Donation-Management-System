@@ -19,8 +19,9 @@ Backend should be running at `http://localhost:5000`.
 - **Login** (`/login`) — demo accounts for 4 roles (mock auth for now)  
 - **Role dashboards** — Manager, Nurse, Lab Technician, Receptionist  
 - **Sidebar** — role menus, collapse/expand  
-- **Tables + Add/Edit/Delete** — donors, units, requests, staff, hospitals, etc. (Delete calls backend `DELETE` APIs)  
-- **SQL search** — Donors use `sp_SearchDonors`; Inventory uses `sp_GetBloodInventory`  
+- **Tables + Add/Edit/Delete** — donors, units, requests, staff, hospitals, etc.  
+- **Manager staff onboard** — adding staff also creates Users login (username/password)  
+- **SQL search** — Donors/Inventory use stored procedures; other tables use MySQL `WHERE` / `LIKE` via API query params  
 - **Manager Reports** — weekly / monthly donations + transfusions (SQL procedures)
 
 ## Demo logins (Users table / seed script)

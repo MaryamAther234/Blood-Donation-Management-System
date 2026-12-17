@@ -120,8 +120,8 @@ export function deleteBloodUnit(id) {
   return del(`/blood-units/${id}`)
 }
 
-export function fetchBloodRequests() {
-  return get('/blood-requests')
+export function fetchBloodRequests(params) {
+  return get(`/blood-requests${toQuery(params)}`)
 }
 
 export function createBloodRequest(body) {
@@ -136,8 +136,8 @@ export function deleteBloodRequest(id) {
   return del(`/blood-requests/${id}`)
 }
 
-export function fetchRecipients() {
-  return get('/recipients')
+export function fetchRecipients(params) {
+  return get(`/recipients${toQuery(params)}`)
 }
 
 export function createRecipient(body) {
@@ -152,12 +152,17 @@ export function deleteRecipient(id) {
   return del(`/recipients/${id}`)
 }
 
-export function fetchStaff() {
-  return get('/staff')
+export function fetchStaff(params) {
+  return get(`/staff${toQuery(params)}`)
 }
 
 export function createStaff(body) {
   return post('/staff', body)
+}
+
+/** Manager: create Staff + role row + Users login in one step */
+export function onboardStaff(body) {
+  return post('/staff/onboard', body)
 }
 
 export function updateStaff(id, body) {
@@ -168,8 +173,8 @@ export function deleteStaff(id) {
   return del(`/staff/${id}`)
 }
 
-export function fetchHospitals() {
-  return get('/hospitals')
+export function fetchHospitals(params) {
+  return get(`/hospitals${toQuery(params)}`)
 }
 
 export function createHospital(body) {
@@ -184,8 +189,8 @@ export function deleteHospital(id) {
   return del(`/hospitals/${id}`)
 }
 
-export function fetchDonations() {
-  return get('/donations')
+export function fetchDonations(params) {
+  return get(`/donations${toQuery(params)}`)
 }
 
 export function createDonation(body) {
@@ -200,8 +205,8 @@ export function deleteDonation(id) {
   return del(`/donations/${id}`)
 }
 
-export function fetchBloodTests() {
-  return get('/blood-tests')
+export function fetchBloodTests(params) {
+  return get(`/blood-tests${toQuery(params)}`)
 }
 
 export function createBloodTest(body) {
@@ -216,8 +221,8 @@ export function deleteBloodTest(id) {
   return del(`/blood-tests/${id}`)
 }
 
-export function fetchTransfusions() {
-  return get('/transfusions')
+export function fetchTransfusions(params) {
+  return get(`/transfusions${toQuery(params)}`)
 }
 
 export function createTransfusion(body) {

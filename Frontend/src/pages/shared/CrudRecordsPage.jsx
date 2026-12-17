@@ -1,33 +1,33 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import DataTable from '../../components/ui/DataTable'
 import Modal from '../../components/ui/Modal'
 import RecordForm from '../../components/ui/RecordForm'
 import RecordToolbar from '../../components/ui/RecordToolbar'
 import { useApiList } from '../../hooks/useApiList'
-import { useFilteredRows } from '../../hooks/useFilteredRows'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
 function CrudRecordsPage({ resource }) {
-  const { data, loading, error, reload } = useApiList(resource.fetchList)
-  const searchKeys = useMemo(
-    () => resource.searchKeys || [],
-    [resource.searchKeys],
-  )
+  const [search, setSearch] = useState('')
+  const [filterValue, setFilterValue] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
 
-  const {
-    search,
-    setSearch,
-    filterValue,
-    setFilterValue,
-    filteredRows,
-  } = useFilteredRows(data, {
-    searchKeys,
-    filterKey: resource.filter?.key,
-  })
+  const fetchList = useCallback(() => {
+    const params = {}
+    const q = debouncedSearch.trim()
+    if (q) params.q = q
+    if (resource.filter?.key && filterValue) {
+      params[resource.filter.key] = filterValue
+    }
+    return resource.fetchList(params)
+  }, [resource, debouncedSearch, filterValue])
+
+  const { data, loading, error, reload } = useApiList(fetchList)
 
   const [mode, setMode] = useState(null)
   const [selectedRow, setSelectedRow] = useState(null)
   const [actionError, setActionError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+  const [credentialNotice, setCredentialNotice] = useState(null)
 
   const openCreate = () => {
     setActionError('')
@@ -48,7 +48,10 @@ function CrudRecordsPage({ resource }) {
 
   const handleSubmit = async (payload) => {
     if (mode === 'create') {
-      await resource.createRecord(payload)
+      const result = await resource.createRecord(payload)
+      if (result?.credentials) {
+        setCredentialNotice(result.credentials)
+      }
     } else {
       const id = selectedRow[resource.idKey]
       await resource.updateRecord(id, payload)
@@ -106,19 +109,51 @@ function CrudRecordsPage({ resource }) {
     },
   ]
 
+  const usingSqlSearch = Boolean(debouncedSearch.trim() || filterValue)
+
   return (
     <section className="page-section">
       <div className="page-section__header">
-        <h2>{resource.title}</h2>
-        <p className="page-section__meta">
-          Showing {filteredRows.length} of {data.length} records
-        </p>
+        <div>
+          <h2>{resource.title}</h2>
+          <p className="page-section__meta">
+            {usingSqlSearch
+              ? `SQL search · ${data.length} result${data.length === 1 ? '' : 's'}`
+              : `${data.length} record${data.length === 1 ? '' : 's'} · search runs in MySQL`}
+          </p>
+        </div>
       </div>
+
+      {credentialNotice && (
+        <div className="credential-notice" role="status">
+          <div>
+            <strong>Login created — share these with the staff member</strong>
+            <p>
+              Username: <code>{credentialNotice.Username}</code>
+              <br />
+              Password: <code>{credentialNotice.Password}</code>
+              <br />
+              Role: <code>{credentialNotice.Role}</code>
+            </p>
+            <p className="credential-notice__hint">
+              Password is stored hashed in the database. Copy it now if you need
+              to forward it — it will not be shown again.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => setCredentialNotice(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <RecordToolbar
         search={search}
         onSearchChange={setSearch}
-        searchPlaceholder={`Search ${resource.title.toLowerCase()}...`}
+        searchPlaceholder={`SQL search ${resource.title.toLowerCase()}...`}
         filterLabel={resource.filter?.label}
         filterValue={filterValue}
         onFilterChange={setFilterValue}
@@ -127,18 +162,18 @@ function CrudRecordsPage({ resource }) {
         addLabel={resource.addLabel || 'Add record'}
       />
 
-      {loading && <p className="status-message">Loading records...</p>}
+      {loading && <p className="status-message">Running SQL search...</p>}
       {error && <p className="status-message error">{error}</p>}
       {actionError && <p className="status-message error">{actionError}</p>}
 
-      {!loading && !error && filteredRows.length === 0 && (
-        <p className="status-message">No records match your filters.</p>
+      {!loading && !error && data.length === 0 && (
+        <p className="status-message">No records matched this SQL search.</p>
       )}
 
-      {!loading && !error && filteredRows.length > 0 && (
+      {!loading && !error && data.length > 0 && (
         <DataTable
           columns={columns}
-          rows={filteredRows}
+          rows={data}
           rowKey={(row) => row[resource.idKey]}
         />
       )}

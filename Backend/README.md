@@ -71,6 +71,11 @@ Body: `{ "Username": "...", "Password": "..." }`
 ## Useful API groups
 
 - **CRUD** — `/api/donors`, `/api/blood-units`, `/api/blood-requests`, …  
+- **Staff onboard (manager)** — `POST /api/staff/onboard`  
+  Creates `Staff` + role table row + `Users` login in one step  
+- **Password rules (SQL)** — `CALL sp_ValidatePasswordStrength(?)`  
+  before create/register: 8+ chars, upper, lower, number, special  
+  (script: `Database/sp_ValidatePasswordStrength.sql`)  
 - **Login / users** — `/api/users`  
 - **Stored procedures** — `/api/procedures/...` (search donors, inventory, reports)  
 - **Views** — `/api/views/...`  

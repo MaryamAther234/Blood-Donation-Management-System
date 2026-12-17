@@ -2,7 +2,12 @@ export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 
 export const GENDERS = ['Male', 'Female', 'Other']
 
-export const STAFF_ROLES = ['Nurse', 'Lab Technician', 'Manager']
+export const STAFF_ROLES = [
+  'Nurse',
+  'Lab Technician',
+  'Manager',
+  'Receptionist',
+]
 
 export const UNIT_STATUSES = [
   'Available',

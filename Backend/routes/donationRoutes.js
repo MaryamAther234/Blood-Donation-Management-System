@@ -6,8 +6,30 @@ const sendDbError = require('../utils/dbError');
 const { rejectMissing, isValidDate } = require('../utils/validate');
 
 // 1. Display Donations
+// Optional SQL search: ?q=text  and/or ?Donor_ID=...
 router.get('/', (req, res) => {
-    const sql = `
+    const where = [];
+    const values = [];
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const donorId = req.query.Donor_ID;
+
+    if (donorId) {
+        where.push('dn.Donor_ID = ?');
+        values.push(donorId);
+    }
+
+    if (q) {
+        where.push(`(
+            CAST(dn.Donation_ID AS CHAR) LIKE ?
+            OR CAST(dn.Donor_ID AS CHAR) LIKE ?
+            OR d.Name LIKE ?
+            OR CAST(dn.Quantity AS CHAR) LIKE ?
+        )`);
+        const like = `%${q}%`;
+        values.push(like, like, like, like);
+    }
+
+    let sql = `
         SELECT 
             dn.Donation_ID,
             dn.Donation_Date,
@@ -18,7 +40,11 @@ router.get('/', (req, res) => {
         JOIN Donor d ON dn.Donor_ID = d.Donor_ID
     `;
 
-    db.query(sql, (err, result) => {
+    if (where.length > 0) {
+        sql += ` WHERE ${where.join(' AND ')}`;
+    }
+
+    db.query(sql, values, (err, result) => {
         if (err) {
             return sendDbError(res, err);
         }
