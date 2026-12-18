@@ -4,6 +4,7 @@ import Modal from '../../components/ui/Modal'
 import RecordForm from '../../components/ui/RecordForm'
 import { BLOOD_GROUPS, UNIT_STATUSES } from '../../constants/options'
 import { inventoryResource } from '../../constants/resources'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import {
   createBloodUnit,
   deleteBloodUnit,
@@ -35,7 +36,8 @@ const columns = [
 function InventorySqlRecordsPage() {
   const [bloodGroup, setBloodGroup] = useState('')
   const [status, setStatus] = useState('')
-  const [bankId, setBankId] = useState('')
+  const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -48,14 +50,34 @@ function InventorySqlRecordsPage() {
   useEffect(() => {
     let active = true
 
+    const q = debouncedSearch.trim()
+    const bankId = /^B\d+$/i.test(q) ? q : undefined
+
     searchBloodInventorySql({
       bloodGroup: bloodGroup || undefined,
       status: status || undefined,
-      bankId: bankId.trim() || undefined,
+      bankId,
     })
       .then((result) => {
         if (!active) return
-        setRows(Array.isArray(result) ? result : [])
+        const list = Array.isArray(result) ? result : []
+        const needle = q.toLowerCase()
+        const filtered =
+          !needle || bankId
+            ? list
+            : list.filter((row) =>
+                [
+                  row.Unit_ID,
+                  row.Blood_Group,
+                  row.Status,
+                  row.Blood_Bank_Name,
+                  row.Bank_ID,
+                  row.Volume_ml,
+                ]
+                  .filter((value) => value != null)
+                  .some((value) => String(value).toLowerCase().includes(needle)),
+              )
+        setRows(filtered)
         setError('')
         setLoading(false)
       })
@@ -68,7 +90,7 @@ function InventorySqlRecordsPage() {
     return () => {
       active = false
     }
-  }, [bloodGroup, status, bankId, reloadToken])
+  }, [bloodGroup, status, debouncedSearch, reloadToken])
 
   const reload = () => setReloadToken((value) => value + 1)
 
@@ -199,10 +221,10 @@ function InventorySqlRecordsPage() {
           <input
             className="toolbar-input"
             type="search"
-            value={bankId}
-            onChange={(event) => setBankId(event.target.value)}
-            placeholder="Filter by Bank ID (SQL)"
-            aria-label="Bank ID"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search unit ID, bank, or status..."
+            aria-label="Search inventory"
           />
         </div>
 

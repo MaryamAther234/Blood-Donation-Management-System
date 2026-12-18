@@ -39,13 +39,29 @@ function DonorSqlRecordsPage() {
   useEffect(() => {
     let active = true
 
+    const term = debouncedName.trim()
+    const looksLikeId = /^D/i.test(term)
+
     searchDonorsSql({
-      name: debouncedName.trim() || undefined,
+      name: term && !looksLikeId ? term : undefined,
       bloodGroup: bloodGroup || undefined,
     })
       .then((result) => {
         if (!active) return
-        setRows(Array.isArray(result) ? result : [])
+        let list = Array.isArray(result) ? result : []
+        if (term) {
+          const needle = term.toLowerCase()
+          list = list.filter(
+            (row) =>
+              String(row.Donor_ID || '')
+                .toLowerCase()
+                .includes(needle) ||
+              String(row.Name || '')
+                .toLowerCase()
+                .includes(needle),
+          )
+        }
+        setRows(list)
         setError('')
         setLoading(false)
       })
@@ -146,7 +162,7 @@ function DonorSqlRecordsPage() {
       <RecordToolbar
         search={name}
         onSearchChange={setName}
-        searchPlaceholder="Search donor name (SQL LIKE)..."
+        searchPlaceholder="Search donor name or ID..."
         filterLabel="Blood Group"
         filterValue={bloodGroup}
         onFilterChange={setBloodGroup}

@@ -1,5 +1,7 @@
+import { createPortal } from 'react-dom'
+
 function Modal({ title, onClose, children }) {
-  return (
+  return createPortal(
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div
         className="modal-panel"
@@ -16,7 +18,8 @@ function Modal({ title, onClose, children }) {
         </div>
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
