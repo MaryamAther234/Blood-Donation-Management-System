@@ -265,6 +265,10 @@ export function fetchTransfusionReport({ startDate, endDate }) {
 }
 
 /** SQL views */
+export function fetchSubqueryInsight(name, params = {}) {
+  return get(`/subqueries/${encodeURIComponent(name)}${toQuery(params)}`)
+}
+
 export function fetchViewBloodInventory() {
   return get('/views/blood-inventory')
 }

@@ -48,6 +48,7 @@ export const ROLE_NAV = {
     { path: 'inventory', label: 'Blood Inventory' },
     { path: 'requests', label: 'Blood Requests' },
     { path: 'reports', label: 'Reports' },
+    { path: 'activity-reports', label: 'Operations Reports' },
   ],
   [ROLES.NURSE]: [
     { path: 'dashboard', label: 'Dashboard' },
@@ -55,12 +56,14 @@ export const ROLE_NAV = {
     { path: 'donations', label: 'Donations' },
     { path: 'transfusions', label: 'Transfusions' },
     { path: 'requests', label: 'Blood Requests' },
+    { path: 'activity-reports', label: 'Patient Care Reports' },
   ],
   [ROLES.LAB]: [
     { path: 'dashboard', label: 'Dashboard' },
     { path: 'units', label: 'Blood Units' },
     { path: 'tests', label: 'Blood Tests' },
     { path: 'inventory', label: 'Inventory View' },
+    { path: 'activity-reports', label: 'Blood Safety Reports' },
   ],
   [ROLES.RECEPTIONIST]: [
     { path: 'dashboard', label: 'Dashboard' },
