@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import DataTable from '../../components/ui/DataTable'
+import { EmptyState, LoadingState } from '../../components/ui/ListState'
 import { BLOOD_GROUPS } from '../../constants/options'
 import { ROLES } from '../../constants/roles'
 import { useAuth } from '../../hooks/useAuth'
@@ -152,13 +153,13 @@ function ActivityReportsPage() {
           group: insight.needsGroup ? bloodGroup : null,
         })}>Refresh report</button>
       </div>
-      {loading && <p className="status-message">Loading report...</p>}
+      {loading && <LoadingState>Loading report...</LoadingState>}
       {error && <p role="alert" className="status-message error">{error}</p>}
       {run && !loading && !error && (rows.length
         ? <DataTable columns={columns} rows={rows} rowKey={(row) => JSON.stringify(row)} />
-        : <p className="status-message">{insight.needsGroup
+        : <EmptyState>{insight.needsGroup
           ? `No available units for ${run.group}. Select another blood group.`
-          : 'No matching records.'}</p>)}
+          : 'No matching records.'}</EmptyState>)}
     </section>
   )
 }

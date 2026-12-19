@@ -1,14 +1,19 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ROLE_NAV, ROLES } from '../../constants/roles'
 import { NavIcon } from '../../constants/navIcons'
 import { useAuth } from '../../hooks/useAuth'
+import { useFeedback } from '../../hooks/useFeedback'
 import { resetDatabase } from '../../services/api'
+import BrandMark from '../ui/BrandMark'
 
 function Sidebar({ collapsed, onToggle }) {
   const { user, logout } = useAuth()
+  const { confirm } = useFeedback()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const items = ROLE_NAV[user.role] || []
+  const activeIndex = items.findIndex((item) => pathname.split('/').includes(item.path))
   const [resetting, setResetting] = useState(false)
 
   const handleLogout = () => {
@@ -17,19 +22,33 @@ function Sidebar({ collapsed, onToggle }) {
   }
 
   const handleReset = async () => {
-    const ok = window.confirm(
-      'Reset the database to the original snapshot? All changes made after that snapshot will be undone.',
-    )
+    const ok = await confirm({
+      title: 'Reset the database?',
+      message:
+        'This restores the original snapshot. All changes made after that snapshot will be undone.',
+      confirmLabel: 'Reset database',
+      danger: true,
+    })
     if (!ok) return
 
     setResetting(true)
     try {
       await resetDatabase()
-      window.alert('Database restored to the original state.')
+      await confirm({
+        title: 'Database reset',
+        message: 'Database restored to the original state.',
+        confirmLabel: 'Reload',
+        cancelLabel: null,
+      })
       window.location.reload()
     } catch (error) {
-      window.alert(error.message || 'Could not reset the database.')
       setResetting(false)
+      await confirm({
+        title: 'Reset failed',
+        message: error.message || 'Could not reset the database.',
+        confirmLabel: 'OK',
+        cancelLabel: null,
+      })
     }
   }
 
@@ -38,7 +57,7 @@ function Sidebar({ collapsed, onToggle }) {
       <div className="sidebar__top">
         <div className="sidebar__brand-row">
           <div className="sidebar__brand-block">
-            <span className="sidebar__mark" aria-hidden="true" />
+            <BrandMark />
             {!collapsed && <h2 className="sidebar__brand">Blood Bank</h2>}
           </div>
           <button
@@ -60,12 +79,19 @@ function Sidebar({ collapsed, onToggle }) {
         {!collapsed && <p className="sidebar__role">{user.role}</p>}
       </div>
 
-      <nav className="sidebar__nav">
+      {/* The tube fills with blood down to the page you are on */}
+      <nav
+        className="sidebar__nav"
+        aria-label="Workspace"
+        style={{ '--active': Math.max(0, activeIndex) }}
+      >
+        <span className="sidebar__tube" aria-hidden="true" />
         {items.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             title={item.label}
+            aria-label={item.label}
             className={({ isActive }) =>
               `sidebar__link${isActive ? ' sidebar__link--active' : ''}`
             }
@@ -77,7 +103,6 @@ function Sidebar({ collapsed, onToggle }) {
       </nav>
 
       <div className="sidebar__footer">
-        {!collapsed && <p className="sidebar__user">{user.name}</p>}
         {user.role === ROLES.MANAGER && (
           <button
             type="button"

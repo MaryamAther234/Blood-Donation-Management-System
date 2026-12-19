@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
+import Barcode from '../ui/Barcode'
 import { ROLE_NAV } from '../../constants/roles'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -34,19 +35,24 @@ function DashboardLayout() {
   }, [collapsed])
 
   return (
-    <div className={`dashboard${collapsed ? ' dashboard--collapsed' : ''}`}>
+    <div
+      className={`dashboard${collapsed ? ' dashboard--collapsed' : ''}`}
+      data-role={user.role}
+    >
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((current) => !current)}
       />
       <main className="main-content">
         <header className="main-header">
-          <div>
-            <p className="main-header__eyebrow">{user.role} workspace</p>
-            <h1>{title}</h1>
-            <p>Signed in as {user.name}</p>
+          <h1>{title}</h1>
+          <div className="staff-badge">
+            <div>
+              <p className="staff-badge__name">{user.name}</p>
+              <p className="staff-badge__role">{user.role}</p>
+            </div>
+            <Barcode text={user.username || user.name} />
           </div>
-          <div className="main-header__badge">{user.role}</div>
         </header>
         <Outlet />
       </main>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { aboOf, displayGroup } from '../../constants/blood'
 import {
   getPasswordRuleStatus,
   validateField,
@@ -137,6 +138,7 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
         {visibleFields.map((field, index) => {
           const invalid = showError(field.name)
           const isPassword = field.type === 'password' || field.validate === 'password'
+          const isGroup = field.name === 'Blood_Group' && field.type === 'select'
           const controlId = `field-${field.name}`
           const errorId = `${controlId}-error`
           // date pickers only offer allowed dates (no year 5555)
@@ -146,16 +148,42 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
             <div
               key={field.name}
               className={`field field--animated ${invalid ? 'field--invalid' : ''} ${
-                field.fullWidth ? 'field--full' : ''
+                field.fullWidth || isGroup ? 'field--full' : ''
               }`}
               style={{ '--field-delay': `${index * 35}ms` }}
             >
-              <label htmlFor={controlId} className="field__label">
+              <label
+                id={`${controlId}-label`}
+                htmlFor={isGroup ? undefined : controlId}
+                className="field__label"
+              >
                 {field.label}
                 {field.required ? <span className="field__required"> *</span> : null}
               </label>
 
-              {field.type === 'select' ? (
+              {isGroup ? (
+                <div
+                  className="group-picker"
+                  role="radiogroup"
+                  aria-labelledby={`${controlId}-label`}
+                  aria-required={field.required}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? errorId : undefined}
+                >
+                  {field.options.map((option) => (
+                    <label key={option} data-abo={aboOf(option)}>
+                      <input
+                        type="radio"
+                        name={controlId}
+                        value={option}
+                        checked={values[field.name] === option}
+                        onChange={() => handleChange(field, option)}
+                      />
+                      <span>{displayGroup(option)}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : field.type === 'select' ? (
                 <div className={`select-shell ${invalid ? 'is-invalid' : ''}`}>
                   <select
                     id={controlId}

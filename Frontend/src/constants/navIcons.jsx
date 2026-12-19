@@ -29,6 +29,11 @@ const icons = {
       <path d="M5 19h14v2H5v-2zM7 17V9h2v8H7zm4 0V5h2v12h-2zm4 0v-6h2v6h-2z" />
     </svg>
   ),
+  'activity-reports': (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 11h5l3-8 4 13 2-5h6v2h-4.600L14 22 10 9l-1.600 4H2v-2z" />
+    </svg>
+  ),
   donors: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z" />

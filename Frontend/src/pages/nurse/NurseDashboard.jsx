@@ -1,42 +1,45 @@
-import { useEffect, useState } from 'react'
-import RoleHomePage from '../shared/RoleHomePage'
+import GroupShelf from '../../components/dashboard/GroupShelf'
+import StatusBreakdown from '../../components/dashboard/StatusBreakdown'
+import { REQUEST_STATUSES } from '../../constants/options'
+import { useApiList } from '../../hooks/useApiList'
 import {
+  fetchBloodRequests,
   fetchDonations,
   fetchDonors,
   fetchTransfusions,
 } from '../../services/api'
+import RoleHomePage from '../shared/RoleHomePage'
 
 function NurseDashboard() {
-  const [stats, setStats] = useState([
-    { label: 'Donors', value: '—' },
-    { label: 'Donations', value: '—' },
-    { label: 'Transfusions', value: '—' },
-  ])
-
-  useEffect(() => {
-    Promise.all([fetchDonors(), fetchDonations(), fetchTransfusions()])
-      .then(([donors, donations, transfusions]) => {
-        setStats([
-          { label: 'Donors', value: donors.length },
-          { label: 'Donations', value: donations.length },
-          { label: 'Transfusions', value: transfusions.length },
-        ])
-      })
-      .catch(() => {
-        setStats([
-          { label: 'Donors', value: 'N/A' },
-          { label: 'Donations', value: 'N/A' },
-          { label: 'Transfusions', value: 'N/A' },
-        ])
-      })
-  }, [])
+  const donors = useApiList(fetchDonors)
+  const donations = useApiList(fetchDonations)
+  const transfusions = useApiList(fetchTransfusions)
+  const requests = useApiList(fetchBloodRequests)
 
   return (
     <RoleHomePage
-      heading="Nurse overview"
       description="Track donor intake, donation sessions, and transfusion activity."
-      stats={stats}
-    />
+      stats={[
+        { label: 'Donors', list: donors, to: 'donors' },
+        { label: 'Donations', list: donations, to: 'donations' },
+        { label: 'Transfusions', list: transfusions, to: 'transfusions' },
+      ]}
+    >
+      <GroupShelf
+        title="Who can we call?"
+        note="Registered donors by blood group"
+        list={donors}
+        noun="donor"
+        to="donors"
+      />
+      <StatusBreakdown
+        title="Blood requests"
+        list={requests}
+        field="Status"
+        order={REQUEST_STATUSES}
+        emptyText="No requests yet."
+      />
+    </RoleHomePage>
   )
 }
 

@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react'
 import DataTable from '../../components/ui/DataTable'
+import { EmptyState, LoadingState } from '../../components/ui/ListState'
 import Modal from '../../components/ui/Modal'
 import RecordForm from '../../components/ui/RecordForm'
 import RecordToolbar from '../../components/ui/RecordToolbar'
 import { useApiList } from '../../hooks/useApiList'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useFeedback } from '../../hooks/useFeedback'
 
 function CrudRecordsPage({ resource }) {
+  const { confirm, toast } = useFeedback()
   const [search, setSearch] = useState('')
   const [filterValue, setFilterValue] = useState('')
   const debouncedSearch = useDebouncedValue(search)
@@ -56,21 +59,26 @@ function CrudRecordsPage({ resource }) {
       const id = selectedRow[resource.idKey]
       await resource.updateRecord(id, payload)
     }
+    toast(mode === 'create' ? 'Record added' : 'Changes saved')
     closeModal()
     reload()
   }
 
   const handleDelete = async (row) => {
     const id = row[resource.idKey]
-    const ok = window.confirm(
-      `Delete record ${id}? This runs DELETE in the database and cannot be undone.`,
-    )
+    const ok = await confirm({
+      title: `Delete record ${id}?`,
+      message: 'This runs DELETE in the database and cannot be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
     if (!ok) return
 
     setActionError('')
     setDeletingId(id)
     try {
       await resource.deleteRecord(id)
+      toast(`Record ${id} deleted`)
       reload()
     } catch (err) {
       setActionError(
@@ -162,12 +170,12 @@ function CrudRecordsPage({ resource }) {
         addLabel={resource.addLabel || 'Add record'}
       />
 
-      {loading && <p className="status-message">Running SQL search...</p>}
+      {loading && <LoadingState>Running SQL search...</LoadingState>}
       {error && <p className="status-message error">{error}</p>}
       {actionError && <p className="status-message error">{actionError}</p>}
 
       {!loading && !error && data.length === 0 && (
-        <p className="status-message">No records matched this SQL search.</p>
+        <EmptyState>No records matched this SQL search.</EmptyState>
       )}
 
       {!loading && !error && data.length > 0 && (
