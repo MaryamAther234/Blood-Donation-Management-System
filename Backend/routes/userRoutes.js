@@ -184,8 +184,10 @@ router.post('/login', (req, res) => {
                 });
             }
 
+            // Username + Role are included so a token that no longer matches
+            // the Users table (e.g. after the database was reloaded) is rejected
             const token = jwt.sign(
-                { User_ID: user.User_ID },
+                { User_ID: user.User_ID, Username: user.Username, Role: user.Role },
                 process.env.JWT_SECRET,
                 { expiresIn: '8h' }
             );
