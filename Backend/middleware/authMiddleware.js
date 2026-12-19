@@ -41,6 +41,19 @@ const authenticate = (req, res, next) => {
                 });
             }
 
+            // The token must still describe the same account. After the database
+            // is reloaded/reset, the same User_ID can belong to someone else;
+            // without this check the user would look logged in but get 403s.
+            // 401 makes the frontend log out and show the login page.
+            if (
+                decoded.Username !== result[0].Username ||
+                decoded.Role !== result[0].Role
+            ) {
+                return res.status(401).json({
+                    message: 'Your session is out of date. Please log in again.'
+                });
+            }
+
             req.user = result[0];
             next();
         });
