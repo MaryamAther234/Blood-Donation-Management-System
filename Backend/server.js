@@ -28,6 +28,7 @@ const viewRoutes = require('./routes/viewRoutes');
 const subqueryRoutes = require('./routes/subqueryRoutes');
 const receptionRoutes = require('./routes/receptionRoutes');
 const userRoutes = require('./routes/userRoutes');
+const resetRoutes = require('./routes/resetRoutes');
 const { authorizeAccess, ROLES } = require('./middleware/authMiddleware');
 
 // JWT tokens cannot be signed or checked without a secret key
@@ -138,6 +139,7 @@ app.use('/api/views', authorizeAccess(ALL, ALL), viewRoutes);
 app.use('/api/subqueries', authorizeAccess(ALL, ALL), subqueryRoutes);
 app.use('/api/reception', access.staff, receptionRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/admin', resetRoutes);
 app.get('/api/users-test', (req, res) => {
     res.send('Users route mount point is working!');
 });

@@ -184,6 +184,15 @@
   transition: background 0.2s var(--ease);
 }
 
+.sidebar__reset {
+  margin-bottom: 8px;
+}
+
+.sidebar__reset:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .sidebar__logout:hover {
   background: rgba(244, 167, 163, 0.18);
 }

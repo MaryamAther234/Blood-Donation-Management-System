@@ -543,13 +543,6 @@ INSERT INTO Reception VALUES
 ('S006');
 
 
--- =========================================
--- USERS
--- Login accounts will be created later
--- through backend using bcrypt password hashing.
--- =========================================
-
-
 -- 15. BLOOD UNIT
 
 INSERT INTO Blood_Unit VALUES
@@ -619,29 +612,9 @@ INSERT INTO Allocates VALUES
 
 USE BloodDonationDB;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- =====================================================
--- BLOOD DONATION MANAGEMENT SYSTEM
--- FRONTEND REQUIRED SUBQUERIES
--- DATABASE: BloodDonationDB
 -- TOTAL: 8 SUBQUERIES
 -- =====================================================
-
-USE BloodDonationDB;
-
 
 -- =====================================================
 -- 1. DONORS WITH DONATION HISTORY
@@ -775,20 +748,6 @@ WHERE T.Request_ID IN (
 -- =====================================================
 -- END OF SUBQUERIES
 -- =====================================================
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1231,3 +1190,5 @@ WHERE LOWER(Role) LIKE '%reception%';
 SELECT User_ID, Username, Role, Staff_ID, Is_Active
 FROM Users
 ORDER BY User_ID;
+
+

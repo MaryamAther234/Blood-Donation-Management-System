@@ -279,14 +279,15 @@
   background: rgba(42, 18, 21, 0.45);
   display: grid;
   place-items: center;
-  padding: 20px;
-  z-index: 50;
+  padding: 16px;
+  z-index: 200;
+  overflow: auto;
   animation: backdrop-in 0.22s var(--ease) both;
 }
 
 .modal-panel {
-  width: min(640px, 100%);
-  max-height: min(90vh, 760px);
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   background: var(--surface);
   border: 1px solid var(--border);

@@ -6,8 +6,8 @@ import { useAuth } from '../hooks/useAuth'
 function LoginPage() {
   const { login, isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
-  const [username, setUsername] = useState(DEMO_USERS[0].username)
-  const [password, setPassword] = useState(DEMO_USERS[0].password)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -76,9 +76,14 @@ function LoginPage() {
                 <span>Username</span>
                 <input
                   type="text"
+                  name="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Username"
                   autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                 />
               </label>
@@ -87,8 +92,10 @@ function LoginPage() {
                 <span>Password</span>
                 <input
                   type="password"
+                  name="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
                   autoComplete="current-password"
                   required
                 />
@@ -112,7 +119,7 @@ function LoginPage() {
                     onClick={() => fillDemo(account)}
                   >
                     <strong>{account.role}</strong>
-                    <span>{account.username}</span>
+                    <span>Use demo login</span>
                   </button>
                 ))}
               </div>

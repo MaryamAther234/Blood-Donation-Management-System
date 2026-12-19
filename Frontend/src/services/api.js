@@ -265,12 +265,21 @@ export function fetchTransfusionReport({ startDate, endDate }) {
 }
 
 /** SQL views */
+export function fetchSubqueryInsight(name, params = {}) {
+  return get(`/subqueries/${encodeURIComponent(name)}${toQuery(params)}`)
+}
+
 export function fetchViewBloodInventory() {
   return get('/views/blood-inventory')
 }
 
 export function fetchViewDonorDonationHistory() {
   return get('/views/donor-donation-history')
+}
+
+/** Manager: restore every table to the captured original snapshot */
+export function resetDatabase() {
+  return post('/admin/reset-database', {})
 }
 
 export { BASE_URL }

@@ -10,6 +10,7 @@ import NurseDashboard from './pages/nurse/NurseDashboard'
 import LabDashboard from './pages/lab/LabDashboard'
 import ReceptionistDashboard from './pages/receptionist/ReceptionistDashboard'
 import ManagerReportsPage from './pages/manager/ManagerReportsPage'
+import ActivityReportsPage from './pages/shared/ActivityReportsPage'
 import {
   DonationsRecordsPage,
   DonorsRecordsPage,
@@ -37,6 +38,7 @@ function AppRoutes() {
           <Route path="inventory" element={<InventoryRecordsPage />} />
           <Route path="requests" element={<RequestsRecordsPage />} />
           <Route path="reports" element={<ManagerReportsPage />} />
+          <Route path="activity-reports" element={<ActivityReportsPage />} />
         </Route>
       </Route>
 
@@ -48,6 +50,7 @@ function AppRoutes() {
           <Route path="donations" element={<DonationsRecordsPage />} />
           <Route path="transfusions" element={<TransfusionsRecordsPage />} />
           <Route path="requests" element={<RequestsRecordsPage />} />
+          <Route path="activity-reports" element={<ActivityReportsPage />} />
         </Route>
       </Route>
 
@@ -58,6 +61,7 @@ function AppRoutes() {
           <Route path="units" element={<InventoryRecordsPage />} />
           <Route path="tests" element={<TestsRecordsPage />} />
           <Route path="inventory" element={<InventoryRecordsPage />} />
+          <Route path="activity-reports" element={<ActivityReportsPage />} />
         </Route>
       </Route>
 

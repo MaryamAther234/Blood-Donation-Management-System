@@ -1,0 +1,667 @@
+{
+  "capturedAt": "2026-12-18T07:11:30.305Z",
+  "database": "blooddonationdb",
+  "tables": {
+    "allocates": [
+      {
+        "Staff_ID": "S002",
+        "Request_ID": "BR001",
+        "Unit_ID": "U002"
+      },
+      {
+        "Staff_ID": "S004",
+        "Request_ID": "BR002",
+        "Unit_ID": "U007"
+      },
+      {
+        "Staff_ID": "S002",
+        "Request_ID": "BR003",
+        "Unit_ID": "U003"
+      },
+      {
+        "Staff_ID": "S004",
+        "Request_ID": "BR004",
+        "Unit_ID": "U004"
+      },
+      {
+        "Staff_ID": "S002",
+        "Request_ID": "BR006",
+        "Unit_ID": "U006"
+      }
+    ],
+    "blood_bank": [
+      {
+        "Bank_ID": "B001",
+        "Name": "City Blood Bank",
+        "Address": "Model Town, Lahore",
+        "Phone": "04211110001"
+      },
+      {
+        "Bank_ID": "B002",
+        "Name": "Life Care Blood Bank",
+        "Address": "Johar Town, Lahore",
+        "Phone": "04211110002"
+      },
+      {
+        "Bank_ID": "B003",
+        "Name": "Hope Blood Center",
+        "Address": "Gulberg, Lahore",
+        "Phone": "04211110003"
+      }
+    ],
+    "blood_request": [
+      {
+        "Request_ID": "BR001",
+        "Request_Date": "2026-12-02",
+        "Status": "Fulfilled",
+        "Quantity": "450.00",
+        "Blood_Group": "O-",
+        "Recipient_ID": "RCP001",
+        "Hospital_ID": "H001"
+      },
+      {
+        "Request_ID": "BR002",
+        "Request_Date": "2026-12-04",
+        "Status": "Pending",
+        "Quantity": "450.00",
+        "Blood_Group": "A+",
+        "Recipient_ID": "RCP002",
+        "Hospital_ID": "H002"
+      },
+      {
+        "Request_ID": "BR003",
+        "Request_Date": "2026-12-05",
+        "Status": "Fulfilled",
+        "Quantity": "450.00",
+        "Blood_Group": "B+",
+        "Recipient_ID": "RCP003",
+        "Hospital_ID": "H001"
+      },
+      {
+        "Request_ID": "BR004",
+        "Request_Date": "2026-12-07",
+        "Status": "Approved",
+        "Quantity": "450.00",
+        "Blood_Group": "AB+",
+        "Recipient_ID": "RCP004",
+        "Hospital_ID": "H003"
+      },
+      {
+        "Request_ID": "BR005",
+        "Request_Date": "2026-12-08",
+        "Status": "Rejected",
+        "Quantity": "450.00",
+        "Blood_Group": "A-",
+        "Recipient_ID": "RCP005",
+        "Hospital_ID": "H002"
+      },
+      {
+        "Request_ID": "BR006",
+        "Request_Date": "2026-12-10",
+        "Status": "Fulfilled",
+        "Quantity": "450.00",
+        "Blood_Group": "O+",
+        "Recipient_ID": "RCP006",
+        "Hospital_ID": "H003"
+      }
+    ],
+    "blood_test": [
+      {
+        "Test_ID": "TST001",
+        "Test_Date": "2026-11-21",
+        "Test_Type": "Blood Group Test",
+        "Result": "Passed",
+        "Unit_ID": "U001",
+        "Staff_ID": "S003"
+      },
+      {
+        "Test_ID": "TST002",
+        "Test_Date": "2026-11-23",
+        "Test_Type": "Blood Screening",
+        "Result": "Passed",
+        "Unit_ID": "U002",
+        "Staff_ID": "S005"
+      },
+      {
+        "Test_ID": "TST003",
+        "Test_Date": "2026-11-26",
+        "Test_Type": "Blood Group Test",
+        "Result": "Passed",
+        "Unit_ID": "U003",
+        "Staff_ID": "S003"
+      },
+      {
+        "Test_ID": "TST004",
+        "Test_Date": "2026-12-02",
+        "Test_Type": "Blood Screening",
+        "Result": "Passed",
+        "Unit_ID": "U004",
+        "Staff_ID": "S005"
+      },
+      {
+        "Test_ID": "TST005",
+        "Test_Date": "2026-09-02",
+        "Test_Type": "Blood Screening",
+        "Result": "Failed",
+        "Unit_ID": "U005",
+        "Staff_ID": "S003"
+      },
+      {
+        "Test_ID": "TST006",
+        "Test_Date": "2026-12-06",
+        "Test_Type": "Blood Group Test",
+        "Result": "Passed",
+        "Unit_ID": "U006",
+        "Staff_ID": "S005"
+      },
+      {
+        "Test_ID": "TST007",
+        "Test_Date": "2026-12-08",
+        "Test_Type": "Blood Screening",
+        "Result": "Passed",
+        "Unit_ID": "U007",
+        "Staff_ID": "S003"
+      },
+      {
+        "Test_ID": "TST008",
+        "Test_Date": "2026-12-10",
+        "Test_Type": "Blood Group Test",
+        "Result": "Passed",
+        "Unit_ID": "U008",
+        "Staff_ID": "S005"
+      }
+    ],
+    "blood_unit": [
+      {
+        "Unit_ID": "U001",
+        "Collection_Date": "2026-11-20",
+        "Expiry_Date": "2027-01-01",
+        "Volume_ml": "450.00",
+        "Status": "Available",
+        "Donation_ID": "DN001",
+        "Bank_ID": "B001"
+      },
+      {
+        "Unit_ID": "U002",
+        "Collection_Date": "2026-11-22",
+        "Expiry_Date": "2027-01-03",
+        "Volume_ml": "450.00",
+        "Status": "Issued",
+        "Donation_ID": "DN002",
+        "Bank_ID": "B001"
+      },
+      {
+        "Unit_ID": "U003",
+        "Collection_Date": "2026-11-25",
+        "Expiry_Date": "2027-01-06",
+        "Volume_ml": "450.00",
+        "Status": "Issued",
+        "Donation_ID": "DN003",
+        "Bank_ID": "B002"
+      },
+      {
+        "Unit_ID": "U004",
+        "Collection_Date": "2026-12-01",
+        "Expiry_Date": "2027-01-12",
+        "Volume_ml": "450.00",
+        "Status": "Reserved",
+        "Donation_ID": "DN004",
+        "Bank_ID": "B002"
+      },
+      {
+        "Unit_ID": "U005",
+        "Collection_Date": "2026-09-01",
+        "Expiry_Date": "2026-10-13",
+        "Volume_ml": "450.00",
+        "Status": "Expired",
+        "Donation_ID": "DN005",
+        "Bank_ID": "B003"
+      },
+      {
+        "Unit_ID": "U006",
+        "Collection_Date": "2026-12-05",
+        "Expiry_Date": "2027-01-16",
+        "Volume_ml": "450.00",
+        "Status": "Issued",
+        "Donation_ID": "DN006",
+        "Bank_ID": "B001"
+      },
+      {
+        "Unit_ID": "U007",
+        "Collection_Date": "2026-12-07",
+        "Expiry_Date": "2027-01-18",
+        "Volume_ml": "450.00",
+        "Status": "Reserved",
+        "Donation_ID": "DN007",
+        "Bank_ID": "B002"
+      },
+      {
+        "Unit_ID": "U008",
+        "Collection_Date": "2026-12-09",
+        "Expiry_Date": "2027-01-20",
+        "Volume_ml": "450.00",
+        "Status": "Available",
+        "Donation_ID": "DN008",
+        "Bank_ID": "B003"
+      }
+    ],
+    "donation": [
+      {
+        "Donation_ID": "DN001",
+        "Donation_Date": "2026-11-20",
+        "Quantity": "450.00",
+        "Donor_ID": "D001"
+      },
+      {
+        "Donation_ID": "DN002",
+        "Donation_Date": "2026-11-22",
+        "Quantity": "450.00",
+        "Donor_ID": "D002"
+      },
+      {
+        "Donation_ID": "DN003",
+        "Donation_Date": "2026-11-25",
+        "Quantity": "450.00",
+        "Donor_ID": "D003"
+      },
+      {
+        "Donation_ID": "DN004",
+        "Donation_Date": "2026-12-01",
+        "Quantity": "450.00",
+        "Donor_ID": "D004"
+      },
+      {
+        "Donation_ID": "DN005",
+        "Donation_Date": "2026-12-03",
+        "Quantity": "450.00",
+        "Donor_ID": "D005"
+      },
+      {
+        "Donation_ID": "DN006",
+        "Donation_Date": "2026-12-05",
+        "Quantity": "450.00",
+        "Donor_ID": "D006"
+      },
+      {
+        "Donation_ID": "DN007",
+        "Donation_Date": "2026-12-07",
+        "Quantity": "450.00",
+        "Donor_ID": "D001"
+      },
+      {
+        "Donation_ID": "DN008",
+        "Donation_Date": "2026-12-09",
+        "Quantity": "450.00",
+        "Donor_ID": "D003"
+      }
+    ],
+    "donor": [
+      {
+        "Donor_ID": "D001",
+        "Name": "Ali Ahmed",
+        "DOB": "2000-05-12",
+        "Gender": "Male",
+        "Blood_Group": "A+"
+      },
+      {
+        "Donor_ID": "D002",
+        "Name": "Fatima Noor",
+        "DOB": "1999-08-20",
+        "Gender": "Female",
+        "Blood_Group": "O-"
+      },
+      {
+        "Donor_ID": "D003",
+        "Name": "Hassan Raza",
+        "DOB": "2001-02-15",
+        "Gender": "Male",
+        "Blood_Group": "B+"
+      },
+      {
+        "Donor_ID": "D004",
+        "Name": "Ayesha Khan",
+        "DOB": "2002-11-10",
+        "Gender": "Female",
+        "Blood_Group": "AB+"
+      },
+      {
+        "Donor_ID": "D005",
+        "Name": "Usman Tariq",
+        "DOB": "1998-04-25",
+        "Gender": "Male",
+        "Blood_Group": "A-"
+      },
+      {
+        "Donor_ID": "D006",
+        "Name": "Zainab Malik",
+        "DOB": "2000-09-18",
+        "Gender": "Female",
+        "Blood_Group": "O+"
+      },
+      {
+        "Donor_ID": "D007",
+        "Name": "Hamza Shah",
+        "DOB": "1997-12-05",
+        "Gender": "Male",
+        "Blood_Group": "B-"
+      },
+      {
+        "Donor_ID": "D008",
+        "Name": "Mariam Iqbal",
+        "DOB": "2003-06-14",
+        "Gender": "Female",
+        "Blood_Group": "AB-"
+      }
+    ],
+    "donor_phone": [
+      {
+        "Donor_ID": "D001",
+        "Phone_No": "03001234561"
+      },
+      {
+        "Donor_ID": "D001",
+        "Phone_No": "03211234561"
+      },
+      {
+        "Donor_ID": "D002",
+        "Phone_No": "03001234562"
+      },
+      {
+        "Donor_ID": "D003",
+        "Phone_No": "03001234563"
+      },
+      {
+        "Donor_ID": "D003",
+        "Phone_No": "03211234563"
+      },
+      {
+        "Donor_ID": "D004",
+        "Phone_No": "03001234564"
+      },
+      {
+        "Donor_ID": "D005",
+        "Phone_No": "03001234565"
+      },
+      {
+        "Donor_ID": "D006",
+        "Phone_No": "03001234566"
+      },
+      {
+        "Donor_ID": "D007",
+        "Phone_No": "03001234567"
+      },
+      {
+        "Donor_ID": "D008",
+        "Phone_No": "03001234568"
+      }
+    ],
+    "hospital": [
+      {
+        "Hospital_ID": "H001",
+        "Hospital_Name": "City General Hospital",
+        "Address": "Jail Road, Lahore",
+        "Phone": "04211120001"
+      },
+      {
+        "Hospital_ID": "H002",
+        "Hospital_Name": "Life Care Hospital",
+        "Address": "Johar Town, Lahore",
+        "Phone": "04211120002"
+      },
+      {
+        "Hospital_ID": "H003",
+        "Hospital_Name": "National Medical Center",
+        "Address": "Gulberg, Lahore",
+        "Phone": "04211120003"
+      }
+    ],
+    "lab_technician": [
+      {
+        "Staff_ID": "S003",
+        "Lab_Specialty": "Blood Group Testing"
+      },
+      {
+        "Staff_ID": "S005",
+        "Lab_Specialty": "Blood Screening"
+      }
+    ],
+    "manager": [
+      {
+        "Staff_ID": "S001",
+        "Department": "Blood Bank Administration"
+      }
+    ],
+    "nurse": [
+      {
+        "Staff_ID": "S002",
+        "Qualification": "BS Nursing"
+      },
+      {
+        "Staff_ID": "S004",
+        "Qualification": "Diploma in Nursing"
+      }
+    ],
+    "reception": [
+      {
+        "Staff_ID": "S006"
+      }
+    ],
+    "recipient": [
+      {
+        "Recipient_ID": "RCP001",
+        "Name": "Kashif Mehmood",
+        "Phone": "03001112221",
+        "Blood_Group": "O-"
+      },
+      {
+        "Recipient_ID": "RCP002",
+        "Name": "Sana Tariq",
+        "Phone": "03001112222",
+        "Blood_Group": "A+"
+      },
+      {
+        "Recipient_ID": "RCP003",
+        "Name": "Daniyal Ahmed",
+        "Phone": "03001112223",
+        "Blood_Group": "B+"
+      },
+      {
+        "Recipient_ID": "RCP004",
+        "Name": "Noor Fatima",
+        "Phone": "03001112224",
+        "Blood_Group": "AB+"
+      },
+      {
+        "Recipient_ID": "RCP005",
+        "Name": "Rida Aslam",
+        "Phone": "03001112225",
+        "Blood_Group": "A-"
+      },
+      {
+        "Recipient_ID": "RCP006",
+        "Name": "Ahmed Rauf",
+        "Phone": "03001112226",
+        "Blood_Group": "O+"
+      }
+    ],
+    "replacement_donor": [
+      {
+        "Donor_ID": "D003",
+        "Ref_Document": "REF-DOC-001"
+      },
+      {
+        "Donor_ID": "D005",
+        "Ref_Document": "REF-DOC-002"
+      },
+      {
+        "Donor_ID": "D007",
+        "Ref_Document": "REF-DOC-003"
+      },
+      {
+        "Donor_ID": "D008",
+        "Ref_Document": "REF-DOC-004"
+      }
+    ],
+    "staff": [
+      {
+        "Staff_ID": "S001",
+        "Name": "Ahmed Saeed",
+        "Role": "Manager",
+        "Supervisor_ID": null
+      },
+      {
+        "Staff_ID": "S002",
+        "Name": "Sara Ali",
+        "Role": "Nurse",
+        "Supervisor_ID": "S001"
+      },
+      {
+        "Staff_ID": "S003",
+        "Name": "Bilal Hassan",
+        "Role": "Lab Technician",
+        "Supervisor_ID": "S001"
+      },
+      {
+        "Staff_ID": "S004",
+        "Name": "Hina Aslam",
+        "Role": "Nurse",
+        "Supervisor_ID": "S001"
+      },
+      {
+        "Staff_ID": "S005",
+        "Name": "Usman Javed",
+        "Role": "Lab Technician",
+        "Supervisor_ID": "S001"
+      },
+      {
+        "Staff_ID": "S006",
+        "Name": "Ayesha Malik",
+        "Role": "Receptionist",
+        "Supervisor_ID": "S001"
+      }
+    ],
+    "staff_phone": [
+      {
+        "Staff_ID": "S001",
+        "Phone_No": "03009990001"
+      },
+      {
+        "Staff_ID": "S001",
+        "Phone_No": "03219990001"
+      },
+      {
+        "Staff_ID": "S002",
+        "Phone_No": "03009990002"
+      },
+      {
+        "Staff_ID": "S003",
+        "Phone_No": "03009990003"
+      },
+      {
+        "Staff_ID": "S004",
+        "Phone_No": "03009990004"
+      },
+      {
+        "Staff_ID": "S005",
+        "Phone_No": "03009990005"
+      },
+      {
+        "Staff_ID": "S006",
+        "Phone_No": "03009990006"
+      }
+    ],
+    "transfusion": [
+      {
+        "Transfusion_ID": "TR001",
+        "Transfusion_Date": "2026-12-03",
+        "Request_ID": "BR001"
+      },
+      {
+        "Transfusion_ID": "TR002",
+        "Transfusion_Date": "2026-12-06",
+        "Request_ID": "BR003"
+      },
+      {
+        "Transfusion_ID": "TR003",
+        "Transfusion_Date": "2026-12-11",
+        "Request_ID": "BR006"
+      }
+    ],
+    "transfusion_unit": [
+      {
+        "Transfusion_ID": "TR001",
+        "Unit_ID": "U002",
+        "Quantity_ml": "450.00"
+      },
+      {
+        "Transfusion_ID": "TR002",
+        "Unit_ID": "U003",
+        "Quantity_ml": "450.00"
+      },
+      {
+        "Transfusion_ID": "TR003",
+        "Unit_ID": "U006",
+        "Quantity_ml": "450.00"
+      }
+    ],
+    "users": [
+      {
+        "User_ID": 1,
+        "Username": "manager@bloodbank.local",
+        "Password_Hash": "$2b$10$wda1.WpplfrTKbuSR7FA6uFuQ4a/H1DFQFVwp9MhGMnGfs7AGoV1e",
+        "Role": "manager",
+        "Staff_ID": "S001",
+        "Is_Active": 1,
+        "Created_At": "2026-12-16 12:55:06"
+      },
+      {
+        "User_ID": 2,
+        "Username": "nurse@bloodbank.local",
+        "Password_Hash": "$2b$10$9bt9jsNDC142Z.JZS1NSqu1YuXdB12jDWfN9A8ooXfMTeBQCD8Npq",
+        "Role": "nurse",
+        "Staff_ID": "S002",
+        "Is_Active": 1,
+        "Created_At": "2026-12-16 12:55:06"
+      },
+      {
+        "User_ID": 3,
+        "Username": "lab@bloodbank.local",
+        "Password_Hash": "$2b$10$bdCk43Lw7IVu/P08VuDmHuNIf0iluQhgo13BVVtj7VlsgbpbYdQJ2",
+        "Role": "lab_technician",
+        "Staff_ID": "S003",
+        "Is_Active": 1,
+        "Created_At": "2026-12-16 12:55:06"
+      },
+      {
+        "User_ID": 4,
+        "Username": "reception@bloodbank.local",
+        "Password_Hash": "$2b$10$jGPhcG8z/YYZmoIucjcuPOYoxpC1qAONuFj0NdiuqFvSsQTc1SY6e",
+        "Role": "reception",
+        "Staff_ID": "S006",
+        "Is_Active": 1,
+        "Created_At": "2026-12-16 12:55:06"
+      }
+    ],
+    "voluntary_donor": [
+      {
+        "Donor_ID": "D001",
+        "Volunteer_ID": "VOL-001"
+      },
+      {
+        "Donor_ID": "D002",
+        "Volunteer_ID": "VOL-002"
+      },
+      {
+        "Donor_ID": "D004",
+        "Volunteer_ID": "VOL-003"
+      },
+      {
+        "Donor_ID": "D006",
+        "Volunteer_ID": "VOL-004"
+      }
+    ]
+  },
+  "autoIncrement": {
+    "users": 5
+  }
+}
