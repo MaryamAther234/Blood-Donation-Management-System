@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import DashboardLayout from './components/layout/DashboardLayout'
 import { AuthProvider } from './context/AuthContext'
+import { FeedbackProvider } from './context/FeedbackContext'
 import { ROLES } from './constants/roles'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
@@ -84,9 +85,11 @@ function AppRoutes() {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <FeedbackProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </FeedbackProvider>
     </AuthProvider>
   )
 }

@@ -1,20 +1,25 @@
 import StatCard from '../../components/ui/StatCard'
 
-function RoleHomePage({ heading, description, stats }) {
+function statValue(list) {
+  if (list.error) return 'N/A'
+  return list.loading ? '—' : list.data.length
+}
+
+function RoleHomePage({ description, stats, children }) {
   return (
     <div className="role-home">
-      <section className="page-section role-home__intro">
-        <h2>{heading}</h2>
-        <p>{description}</p>
+      <p className="role-home__intro">{description}</p>
+      <section className={`stats stats--${stats.length}`} aria-label="Totals">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={statValue(stat.list)}
+            to={stat.to}
+          />
+        ))}
       </section>
-
-      {stats?.length > 0 && (
-        <section className={`stats stats--${Math.min(stats.length, 4)}`}>
-          {stats.map((stat) => (
-            <StatCard key={stat.label} label={stat.label} value={stat.value} />
-          ))}
-        </section>
-      )}
+      {children}
     </div>
   )
 }

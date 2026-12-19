@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import BrandMark from '../components/ui/BrandMark'
 import { DEMO_USERS, ROLE_HOME } from '../constants/roles'
 import { useAuth } from '../hooks/useAuth'
 
@@ -36,97 +37,86 @@ function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-shell">
-        <aside className="login-aside">
-          <div>
-            <p className="login-aside__brand">Blood Bank</p>
-            <p className="login-aside__system">Donation Management System</p>
-          </div>
-          <div className="login-aside__footer">
-            <p className="login-aside__copy">
-              Staff portal for donors, blood units, lab tests, hospital
-              requests, and transfusions.
-            </p>
-            <ul className="login-aside__roles">
-              <li>Manager</li>
-              <li>Nurse</li>
-              <li>Lab Technician</li>
-              <li>Receptionist</li>
-            </ul>
-          </div>
-        </aside>
+      <aside className="login-rack">
+        <Link to="/" className="landing-logo">
+          <BrandMark />
+          Blood Bank
+        </Link>
 
-        <div className="login-panel">
-          <div className="login-panel__scroll">
-            <Link to="/" className="login-back">
-              ← Back to home
-            </Link>
-
-            <div className="login-brand">
-              <p className="login-brand__tag">Staff portal</p>
-              <h1>Sign in</h1>
-              <p className="login-brand__copy">
-                Use your username and password from the Users table, or pick a
-                demo account below.
-              </p>
-            </div>
-
-            <form className="login-form" onSubmit={handleSubmit}>
-              <label className="field">
-                <span>Username</span>
-                <input
-                  type="text"
-                  name="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  required
-                />
-              </label>
-
-              <label className="field">
-                <span>Password</span>
-                <input
-                  type="password"
-                  name="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-
-              {error && <p className="login-error">{error}</p>}
-
-              <button type="submit" className="btn-primary" disabled={submitting}>
-                {submitting ? 'Signing in...' : 'Sign in'}
+        <div className="login-rack__stand">
+          <div className="login-rack__tubes" role="group" aria-label="Demo accounts">
+            {DEMO_USERS.map((account) => (
+              <button
+                key={account.username}
+                type="button"
+                className="tube"
+                data-role={account.role}
+                aria-label={`Use the ${account.role} demo login`}
+                aria-pressed={username.trim() === account.username}
+                onClick={() => fillDemo(account)}
+              >
+                <span className="tube__cap" />
+                <span className="tube__glass">
+                  <span className="tube__blood" />
+                  <span className="tube__label">{account.role}</span>
+                </span>
               </button>
-            </form>
-
-            <div className="demo-accounts">
-              <p className="demo-accounts__title">Demo accounts</p>
-              <div className="demo-accounts__grid">
-                {DEMO_USERS.map((account) => (
-                  <button
-                    key={account.username}
-                    type="button"
-                    className="demo-chip"
-                    onClick={() => fillDemo(account)}
-                  >
-                    <strong>{account.role}</strong>
-                    <span>Use demo login</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
+          <span className="login-rack__bar" aria-hidden="true" />
         </div>
-      </div>
+
+        <p className="login-rack__note">
+          Just looking around? Pick a tube to fill in that role’s demo login.
+        </p>
+      </aside>
+
+      <main className="login-panel">
+        <form className="login-form" onSubmit={handleSubmit}>
+          <h1>Sign in</h1>
+          <p className="login-form__copy">Use your staff username and password.</p>
+
+          <label className="field">
+            <span>Username</span>
+            <input
+              type="text"
+              name="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Password</span>
+            <input
+              type="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
+
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="btn-primary btn-primary--lg" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign in'}
+          </button>
+          <Link to="/" className="login-back">
+            Back to home
+          </Link>
+        </form>
+      </main>
     </div>
   )
 }

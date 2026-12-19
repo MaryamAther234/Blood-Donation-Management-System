@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import DataTable from '../../components/ui/DataTable'
+import { EmptyState, LoadingState } from '../../components/ui/ListState'
 import Modal from '../../components/ui/Modal'
 import RecordForm from '../../components/ui/RecordForm'
 import RecordToolbar from '../../components/ui/RecordToolbar'
 import { BLOOD_GROUPS } from '../../constants/options'
 import { donorsResource } from '../../constants/resources'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useFeedback } from '../../hooks/useFeedback'
 import {
   createDonor,
   deleteDonor,
@@ -24,8 +27,11 @@ const columns = [
 ]
 
 function DonorSqlRecordsPage() {
+  const { confirm, toast } = useFeedback()
+  // The dashboard bags link here with a blood group already chosen
+  const preset = useLocation().state
   const [name, setName] = useState('')
-  const [bloodGroup, setBloodGroup] = useState('')
+  const [bloodGroup, setBloodGroup] = useState(preset?.bloodGroup || '')
   const debouncedName = useDebouncedValue(name)
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -99,20 +105,25 @@ function DonorSqlRecordsPage() {
     } else {
       await updateDonor(selectedRow.Donor_ID, payload)
     }
+    toast(mode === 'create' ? 'Donor added' : 'Changes saved')
     closeModal()
     reload()
   }
 
   const handleDelete = async (row) => {
-    const ok = window.confirm(
-      `Delete donor ${row.Donor_ID}? This runs DELETE in the database.`,
-    )
+    const ok = await confirm({
+      title: `Delete donor ${row.Donor_ID}?`,
+      message: 'This runs DELETE in the database and cannot be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
     if (!ok) return
 
     setActionError('')
     setDeletingId(row.Donor_ID)
     try {
       await deleteDonor(row.Donor_ID)
+      toast(`Donor ${row.Donor_ID} deleted`)
       reload()
     } catch (err) {
       setActionError(
@@ -171,11 +182,11 @@ function DonorSqlRecordsPage() {
         addLabel="Add donor"
       />
 
-      {loading && <p className="status-message">Running SQL donor search...</p>}
+      {loading && <LoadingState>Running SQL donor search...</LoadingState>}
       {error && <p className="status-message error">{error}</p>}
       {actionError && <p className="status-message error">{actionError}</p>}
       {!loading && !error && rows.length === 0 && (
-        <p className="status-message">No donors matched this SQL search.</p>
+        <EmptyState>No donors matched this SQL search.</EmptyState>
       )}
       {!loading && !error && rows.length > 0 && (
         <DataTable columns={tableColumns} rows={rows} rowKey={(row) => row.Donor_ID} />

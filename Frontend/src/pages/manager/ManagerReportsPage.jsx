@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import DataTable from '../../components/ui/DataTable'
+import { EmptyState, LoadingState } from '../../components/ui/ListState'
 import {
   fetchMonthlyDonationReport,
   fetchTransfusionReport,
@@ -14,7 +15,7 @@ const REPORTS = {
     columns: [
       { key: 'Year_Week', label: 'Year / Week' },
       { key: 'Total_Donations', label: 'Total Donations' },
-      { key: 'Total_Quantity_ml', label: 'Total Quantity (ml)' },
+      { key: 'Total_Quantity_ml', label: 'Total Quantity (ml)', bar: true },
     ],
     rowKey: (row) => String(row.Year_Week),
   },
@@ -25,7 +26,7 @@ const REPORTS = {
     columns: [
       { key: 'Donation_Month', label: 'Month' },
       { key: 'Total_Donations', label: 'Total Donations' },
-      { key: 'Total_Quantity_ml', label: 'Total Quantity (ml)' },
+      { key: 'Total_Quantity_ml', label: 'Total Quantity (ml)', bar: true },
     ],
     rowKey: (row) => row.Donation_Month,
   },
@@ -148,10 +149,10 @@ function ManagerReportsPage() {
         Active procedure: <code>{active.procedure}</code>
       </p>
 
-      {loading && <p className="status-message">Calling stored procedure...</p>}
+      {loading && <LoadingState>Calling stored procedure...</LoadingState>}
       {error && <p className="status-message error">{error}</p>}
       {hasRun && !loading && !error && rows.length === 0 && (
-        <p className="status-message">No rows returned for this date range.</p>
+        <EmptyState>No rows returned for this date range.</EmptyState>
       )}
       {!loading && !error && rows.length > 0 && (
         <DataTable columns={active.columns} rows={rows} rowKey={active.rowKey} />

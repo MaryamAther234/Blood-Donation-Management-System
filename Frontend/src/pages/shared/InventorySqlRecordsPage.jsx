@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import DataTable from '../../components/ui/DataTable'
+import { EmptyState, LoadingState } from '../../components/ui/ListState'
 import Modal from '../../components/ui/Modal'
 import RecordForm from '../../components/ui/RecordForm'
 import { BLOOD_GROUPS, UNIT_STATUSES } from '../../constants/options'
 import { inventoryResource } from '../../constants/resources'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useFeedback } from '../../hooks/useFeedback'
 import {
   createBloodUnit,
   deleteBloodUnit,
@@ -34,8 +37,11 @@ const columns = [
 ]
 
 function InventorySqlRecordsPage() {
-  const [bloodGroup, setBloodGroup] = useState('')
-  const [status, setStatus] = useState('')
+  const { confirm, toast } = useFeedback()
+  // The dashboard bags link here with a blood group already chosen
+  const preset = useLocation().state
+  const [bloodGroup, setBloodGroup] = useState(preset?.bloodGroup || '')
+  const [status, setStatus] = useState(preset?.status || '')
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search)
   const [rows, setRows] = useState([])
@@ -120,20 +126,25 @@ function InventorySqlRecordsPage() {
     } else {
       await updateBloodUnit(selectedRow.Unit_ID, payload)
     }
+    toast(mode === 'create' ? 'Blood unit added' : 'Changes saved')
     closeModal()
     reload()
   }
 
   const handleDelete = async (row) => {
-    const ok = window.confirm(
-      `Delete blood unit ${row.Unit_ID}? This runs DELETE in the database.`,
-    )
+    const ok = await confirm({
+      title: `Delete blood unit ${row.Unit_ID}?`,
+      message: 'This runs DELETE in the database and cannot be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
     if (!ok) return
 
     setActionError('')
     setDeletingId(row.Unit_ID)
     try {
       await deleteBloodUnit(row.Unit_ID)
+      toast(`Blood unit ${row.Unit_ID} deleted`)
       reload()
     } catch (err) {
       setActionError(
@@ -234,12 +245,12 @@ function InventorySqlRecordsPage() {
       </div>
 
       {loading && (
-        <p className="status-message">Running SQL inventory search...</p>
+        <LoadingState>Running SQL inventory search...</LoadingState>
       )}
       {error && <p className="status-message error">{error}</p>}
       {actionError && <p className="status-message error">{actionError}</p>}
       {!loading && !error && rows.length === 0 && (
-        <p className="status-message">No units matched this SQL search.</p>
+        <EmptyState>No units matched this SQL search.</EmptyState>
       )}
       {!loading && !error && rows.length > 0 && (
         <DataTable columns={tableColumns} rows={rows} rowKey={(row) => row.Unit_ID} />

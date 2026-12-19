@@ -1,9 +1,15 @@
-function StatCard({ label, value }) {
+import { Link } from 'react-router-dom'
+import { NavIcon } from '../../constants/navIcons'
+
+function StatCard({ label, value, to }) {
   return (
-    <div className="stat-card">
-      <h3>{label}</h3>
-      <p className="stat-value">{value}</p>
-    </div>
+    <Link className="stat-card" to={`../${to}`}>
+      <span className="stat-card__icon">
+        <NavIcon name={to} />
+      </span>
+      <span className="stat-value">{value}</span>
+      <span className="stat-card__label">{label}</span>
+    </Link>
   )
 }
 
