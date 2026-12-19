@@ -41,6 +41,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Remove spaces at the start and end of every text value in the request body,
+// so " Ali " is saved as "Ali". Passwords are never touched.
+app.use((req, res, next) => {
+    if (req.body && typeof req.body === 'object') {
+        for (const key of Object.keys(req.body)) {
+            if (typeof req.body[key] === 'string' && !/password/i.test(key)) {
+                req.body[key] = req.body[key].trim();
+            }
+        }
+    }
+    next();
+});
+
 // =========================================================
 // ACCESS CONTROL (who may call which API)
 //   read  = GET requests

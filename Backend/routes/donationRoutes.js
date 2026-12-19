@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
-const { rejectMissing, isValidDate } = require('../utils/validate');
+const { rejectMissing, rejectInvalid, isValidDate } = require('../utils/validate');
 
 // 1. Display Donations
 // Optional SQL search: ?q=text  and/or ?Donor_ID=...
@@ -85,6 +85,7 @@ router.post('/', (req, res) => {
     const { Donation_ID, Donation_Date, Quantity, Donor_ID } = req.body || {};
 
     if (rejectMissing(res, req.body, ['Donation_ID', 'Donation_Date', 'Quantity', 'Donor_ID'])) return;
+    if (rejectInvalid(res, 'Donation', req.body)) return;
 
     const sql = `
         INSERT INTO Donation
@@ -106,6 +107,7 @@ router.put('/:id', (req, res) => {
     const { Donation_Date, Quantity, Donor_ID } = req.body || {};
 
     if (rejectMissing(res, req.body, ['Donation_Date', 'Quantity', 'Donor_ID'])) return;
+    if (rejectInvalid(res, 'Donation', req.body)) return;
 
     const sql = `
         UPDATE Donation

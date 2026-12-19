@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
 const validatePasswordWithSql = require('../utils/validatePasswordSql');
+const { rejectInvalid } = require('../utils/validate');
 const bcrypt = require('bcryptjs');
 
 const {
@@ -59,6 +60,8 @@ const createUser = (req, res) => {
             message: 'Username and Password must be text!'
         });
     }
+
+    if (rejectInvalid(res, 'Users', req.body)) return;
 
     if (!roleMapping[Role]) {
         return res.status(400).json({
@@ -262,6 +265,12 @@ router.put(
             return res.status(400).send('Required fields are missing!');
         }
 
+        if (Password !== undefined && Password !== null && typeof Password !== 'string') {
+            return res.status(400).send('Password must be text!');
+        }
+
+        if (rejectInvalid(res, 'Users', req.body)) return;
+
         if (!roleMapping[Role]) {
             return res.status(400).send('Invalid user role!');
         }
@@ -280,11 +289,8 @@ router.put(
                 let values;
 
                 if (Password) {
-                    if (Password.length < 8) {
-                        return res.status(400).send(
-                            'Password must contain at least 8 characters!'
-                        );
-                    }
+                    // same SQL password-strength rules as registration
+                    await validatePasswordWithSql(db, Password);
 
                     const Password_Hash = await bcrypt.hash(Password, 10);
 

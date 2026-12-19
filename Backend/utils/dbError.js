@@ -41,6 +41,16 @@ function sendDbError(res, err) {
 
     // CHECK constraint failed (3819 = MySQL, 4025 = MariaDB)
     if (errno === 3819 || errno === 4025) {
+        // Named constraints get their own message (names are set in Blood_Donation.sql)
+        const named = {
+            chk_unit_shelf_life: 'Expiry date can be at most 42 days after the collection date.',
+            chk_unit_volume: 'Blood unit volume must be a multiple of 450 ml.',
+            chk_recipient_phone: 'Phone must be 11 digits starting with 0, numbers only (e.g. 03001234567).'
+        };
+        const hit = Object.keys(named).find((name) => sqlMessage.includes(name));
+        if (hit) {
+            return res.status(400).json({ message: named[hit] });
+        }
         return res.status(400).json({
             message: 'A value breaks a database rule (check dates, quantity, blood group or status).'
         });

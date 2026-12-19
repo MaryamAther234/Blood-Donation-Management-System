@@ -3,8 +3,23 @@ import {
   GENDERS,
   REQUEST_STATUSES,
   STAFF_ROLES,
+  TEST_RESULTS,
   UNIT_STATUSES,
 } from './options'
+import {
+  ADDRESS,
+  DONOR_AGE,
+  ID_RULE,
+  PERSON_NAME,
+  PHONE,
+  PK_PHONE,
+  PLACE_NAME,
+  RECORD_WINDOW_DAYS,
+  SHELF_LIFE_DAYS,
+  UNIT_VOLUME,
+  USERNAME,
+} from './fieldRules'
+import { addDays, addYears, isRealDate, todayText } from '../utils/validation'
 import {
   createBloodRequest,
   createBloodTest,
@@ -46,6 +61,60 @@ import {
 
 const dateCell = (value) => value?.slice?.(0, 10) ?? value
 
+// ---- Date limits, recomputed from today every time the form opens ----
+// Record dates (donation, collection, request, test, transfusion): last 1 year, not future
+const RECENT_DATE = {
+  notFuture: true,
+  range: () => {
+    const today = todayText()
+    return { min: addDays(today, -RECORD_WINDOW_DAYS), max: today }
+  },
+  rangeMessage: (min, max) => `Date must be between ${min} and today (${max}).`,
+}
+
+// Date of birth: donor must be 18-65 years old today
+const BIRTH_DATE = {
+  notFuture: true,
+  age: DONOR_AGE,
+  range: () => {
+    const today = todayText()
+    return {
+      min: addDays(addYears(today, -(DONOR_AGE.max + 1)), 1),
+      max: addYears(today, -DONOR_AGE.min),
+    }
+  },
+}
+
+// Expiry: 1 to 42 days after the collection date
+const EXPIRY_DATE = {
+  dependsOn: ['Collection_Date'],
+  range: (values) => {
+    const collected = values?.Collection_Date
+    if (collected && isRealDate(collected)) {
+      return { min: addDays(collected, 1), max: addDays(collected, SHELF_LIFE_DAYS) }
+    }
+    const today = todayText()
+    return { min: addDays(today, -RECORD_WINDOW_DAYS + 1), max: addDays(today, SHELF_LIFE_DAYS) }
+  },
+  rangeMessage: (min, max, values) =>
+    values?.Collection_Date && isRealDate(values.Collection_Date)
+      ? `Expiry must be 1-${SHELF_LIFE_DAYS} days after collection (${min} to ${max}).`
+      : `Expiry date must be between ${min} and ${max}.`,
+  hint: `Filled in as collection + ${SHELF_LIFE_DAYS} days. You can pick an earlier date.`,
+}
+
+// Typing a collection date fills the expiry (unless the user already chose their own)
+const fillExpiry = (next, prev) => {
+  if (!isRealDate(next.Collection_Date)) return null
+  const previousAuto = isRealDate(prev.Collection_Date)
+    ? addDays(prev.Collection_Date, SHELF_LIFE_DAYS)
+    : null
+  if (!next.Expiry_Date || next.Expiry_Date === previousAuto) {
+    return { Expiry_Date: addDays(next.Collection_Date, SHELF_LIFE_DAYS) }
+  }
+  return null
+}
+
 export const donorsResource = {
   title: 'Donor Records',
   idKey: 'Donor_ID',
@@ -64,9 +133,9 @@ export const donorsResource = {
     { key: 'Blood_Group', label: 'Blood Group' },
   ],
   fields: [
-    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Name', label: 'Name', type: 'text', required: true },
-    { name: 'DOB', label: 'Date of Birth', type: 'date', required: true },
+    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Name', label: 'Name', type: 'text', required: true, ...PERSON_NAME },
+    { name: 'DOB', label: 'Date of Birth', type: 'date', required: true, ...BIRTH_DATE },
     { name: 'Gender', label: 'Gender', type: 'select', options: GENDERS, required: true },
     { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
   ],
@@ -92,13 +161,32 @@ export const inventoryResource = {
     { key: 'Bank_ID', label: 'Bank ID' },
   ],
   fields: [
-    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Collection_Date', label: 'Collection Date', type: 'date', required: true },
-    { name: 'Expiry_Date', label: 'Expiry Date', type: 'date', required: true },
-    { name: 'Volume_ml', label: 'Volume (ml)', type: 'number', required: true },
+    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Collection_Date', label: 'Collection Date', type: 'date', required: true, ...RECENT_DATE, fill: fillExpiry },
+    { name: 'Expiry_Date', label: 'Expiry Date', type: 'date', required: true, ...EXPIRY_DATE },
+    {
+      name: 'Volume_ml',
+      label: 'Volume (ml)',
+      type: 'number',
+      required: true,
+      min: UNIT_VOLUME.step,
+      max: UNIT_VOLUME.max,
+      step: UNIT_VOLUME.step,
+      multipleOf: UNIT_VOLUME.step,
+      hint: `One bag = ${UNIT_VOLUME.step} ml, so ${UNIT_VOLUME.step} or ${UNIT_VOLUME.max}.`,
+    },
     { name: 'Status', label: 'Status', type: 'select', options: UNIT_STATUSES, required: true },
-    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, maxLength: 10 },
-    { name: 'Bank_ID', label: 'Bank ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
+    // Not stored in Blood_Unit: the backend checks it against the donor of this donation
+    {
+      name: 'Blood_Group',
+      label: 'Blood Group',
+      type: 'select',
+      options: BLOOD_GROUPS,
+      required: true,
+      hint: "Must match the blood group of this donation's donor.",
+    },
+    { name: 'Bank_ID', label: 'Bank ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
   ],
 }
 
@@ -122,13 +210,13 @@ export const requestsResource = {
     { key: 'Hospital_ID', label: 'Hospital ID' },
   ],
   fields: [
-    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Request_Date', label: 'Request Date', type: 'date', required: true },
+    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Request_Date', label: 'Request Date', type: 'date', required: true, ...RECENT_DATE },
     { name: 'Status', label: 'Status', type: 'select', options: REQUEST_STATUSES, required: true },
-    { name: 'Quantity', label: 'Quantity (ml)', type: 'number', required: true },
+    { name: 'Quantity', label: 'Quantity (ml)', type: 'number', required: true, min: 50, max: 10000 },
     { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
-    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, maxLength: 10 },
-    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
+    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
   ],
 }
 
@@ -149,9 +237,9 @@ export const recipientsResource = {
     { key: 'Phone', label: 'Phone' },
   ],
   fields: [
-    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Name', label: 'Name', type: 'text', required: true },
-    { name: 'Phone', label: 'Phone', type: 'text', required: true },
+    { name: 'Recipient_ID', label: 'Recipient ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Name', label: 'Name', type: 'text', required: true, ...PERSON_NAME },
+    { name: 'Phone', label: 'Phone', type: 'tel', required: true, ...PK_PHONE },
     { name: 'Blood_Group', label: 'Blood Group', type: 'select', options: BLOOD_GROUPS, required: true },
   ],
 }
@@ -174,10 +262,10 @@ export const staffResource = {
     { key: 'Supervisor_ID', label: 'Supervisor ID' },
   ],
   fields: [
-    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Name', label: 'Name', type: 'text', required: true },
+    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Name', label: 'Name', type: 'text', required: true, ...PERSON_NAME },
     { name: 'Role', label: 'Role', type: 'select', options: STAFF_ROLES, required: true },
-    { name: 'Supervisor_ID', label: 'Supervisor ID', type: 'text', optional: true, maxLength: 10 },
+    { name: 'Supervisor_ID', label: 'Supervisor ID', type: 'text', optional: true, maxLength: 10, ...ID_RULE },
     {
       name: 'Username',
       label: 'Login username',
@@ -185,6 +273,7 @@ export const staffResource = {
       required: true,
       createOnly: true,
       maxLength: 50,
+      ...USERNAME,
     },
     {
       name: 'Password',
@@ -202,6 +291,7 @@ export const staffResource = {
       type: 'text',
       optional: true,
       createOnly: true,
+      ...PLACE_NAME,
     },
   ],
 }
@@ -222,10 +312,10 @@ export const hospitalsResource = {
     { key: 'Phone', label: 'Phone' },
   ],
   fields: [
-    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Hospital_Name', label: 'Name', type: 'text', required: true },
-    { name: 'Address', label: 'Address', type: 'text', required: true },
-    { name: 'Phone', label: 'Phone', type: 'text', required: true },
+    { name: 'Hospital_ID', label: 'Hospital ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Hospital_Name', label: 'Name', type: 'text', required: true, ...PLACE_NAME },
+    { name: 'Address', label: 'Address', type: 'text', required: true, ...ADDRESS },
+    { name: 'Phone', label: 'Phone', type: 'text', required: true, ...PHONE },
   ],
 }
 
@@ -246,10 +336,10 @@ export const donationsResource = {
     { key: 'Donor_Name', label: 'Donor Name' },
   ],
   fields: [
-    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Donation_Date', label: 'Donation Date', type: 'date', required: true },
-    { name: 'Quantity', label: 'Quantity', type: 'number', required: true },
-    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Donation_ID', label: 'Donation ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Donation_Date', label: 'Donation Date', type: 'date', required: true, ...RECENT_DATE },
+    { name: 'Quantity', label: 'Quantity (ml)', type: 'number', required: true, min: 50, max: 1000 },
+    { name: 'Donor_ID', label: 'Donor ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
   ],
 }
 
@@ -264,7 +354,7 @@ export const testsResource = {
   filter: {
     key: 'Result',
     label: 'Result',
-    options: ['Positive', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
+    options: TEST_RESULTS,
   },
   addLabel: 'Add test',
   columns: [
@@ -276,18 +366,18 @@ export const testsResource = {
     { key: 'Staff_ID', label: 'Staff ID' },
   ],
   fields: [
-    { name: 'Test_ID', label: 'Test ID', type: 'text', required: true, createOnly: true, maxLength: 10 },
-    { name: 'Test_Date', label: 'Test Date', type: 'date', required: true },
-    { name: 'Test_Type', label: 'Test Type', type: 'text', required: true },
+    { name: 'Test_ID', label: 'Test ID', type: 'text', required: true, createOnly: true, maxLength: 10, ...ID_RULE },
+    { name: 'Test_Date', label: 'Test Date', type: 'date', required: true, ...RECENT_DATE },
+    { name: 'Test_Type', label: 'Test Type', type: 'text', required: true, ...PLACE_NAME },
     {
       name: 'Result',
       label: 'Result',
       type: 'select',
-      options: ['Positive', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
+      options: TEST_RESULTS,
       required: true,
     },
-    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, maxLength: 10 },
-    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
+    { name: 'Staff_ID', label: 'Staff ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
   ],
 }
 
@@ -318,9 +408,9 @@ export const transfusionsResource = {
       type: 'text',
       required: true,
       createOnly: true,
-      maxLength: 10,
+      maxLength: 10, ...ID_RULE,
     },
-    { name: 'Transfusion_Date', label: 'Transfusion Date', type: 'date', required: true },
-    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, maxLength: 10 },
+    { name: 'Transfusion_Date', label: 'Transfusion Date', type: 'date', required: true, ...RECENT_DATE },
+    { name: 'Request_ID', label: 'Request ID', type: 'text', required: true, maxLength: 10, ...ID_RULE },
   ],
 }

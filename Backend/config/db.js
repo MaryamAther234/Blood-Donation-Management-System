@@ -14,7 +14,12 @@ const db = mysql.createPool({
     database: process.env.DB_NAME,
     allowPublicKeyRetrieval: true,
     waitForConnections: true,
-    connectionLimit: 10
+    connectionLimit: 10,
+    // Return DATE columns as plain 'YYYY-MM-DD' text. Without this, mysql2 turns
+    // them into JS Date objects at local midnight; on a Pakistan (UTC+5) machine
+    // 2026-11-20 is then sent as "2026-11-19T19:00:00Z" and the UI shows the day
+    // before (and saving an edit stores that wrong day back).
+    dateStrings: ['DATE']
 });
 
 db.getConnection((err, connection) => {

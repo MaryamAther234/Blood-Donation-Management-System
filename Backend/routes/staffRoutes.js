@@ -4,6 +4,7 @@ const createCrudRouter = require('../utils/crudRouter');
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
 const validatePasswordWithSql = require('../utils/validatePasswordSql');
+const { rejectInvalid } = require('../utils/validate');
 
 const router = express.Router();
 
@@ -47,6 +48,15 @@ router.post('/onboard', async (req, res) => {
         return res.status(400).json({
             message: 'Username and Password must be text!',
         });
+    }
+
+    // format rules: names without digits, valid IDs, role, username, role detail
+    if (
+        rejectInvalid(res, 'Staff', body) ||
+        rejectInvalid(res, 'Users', body) ||
+        rejectInvalid(res, 'Onboard', body)
+    ) {
+        return;
     }
 
     const userRole = STAFF_TO_USER_ROLE[Role];

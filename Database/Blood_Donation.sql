@@ -79,7 +79,12 @@ CREATE TABLE Recipient (
     CHECK (Blood_Group IN (
         'A+', 'A-', 'B+', 'B-',
         'AB+', 'AB-', 'O+', 'O-'
-    ))
+    )),
+
+    -- Pakistani phone format: digits only, 11 digits, starts with 0
+    -- (mobile 03XXXXXXXXX or landline such as 042XXXXXXXX)
+    CONSTRAINT chk_recipient_phone
+        CHECK (Phone REGEXP '^0[0-9]{10}$')
 );
 
 
@@ -258,7 +263,14 @@ CREATE TABLE Blood_Unit (
     Bank_ID VARCHAR(10) NOT NULL,
 
     CHECK (Expiry_Date > Collection_Date),
-    CHECK (Volume_ml > 0),
+
+    -- Whole blood / red cells can be stored for at most 42 days
+    CONSTRAINT chk_unit_shelf_life
+        CHECK (Expiry_Date <= DATE_ADD(Collection_Date, INTERVAL 42 DAY)),
+
+    -- One standard blood bag = 450 ml, so volume is a multiple of 450
+    CONSTRAINT chk_unit_volume
+        CHECK (Volume_ml > 0 AND MOD(Volume_ml, 450) = 0),
 
     CHECK (Status IN (
         'Available',
@@ -545,7 +557,7 @@ INSERT INTO Blood_Unit VALUES
 ('U002', '2026-11-22', '2027-01-03', 450, 'Issued', 'DN002', 'B001'),
 ('U003', '2026-11-25', '2027-01-06', 450, 'Issued', 'DN003', 'B002'),
 ('U004', '2026-12-01', '2027-01-12', 450, 'Reserved', 'DN004', 'B002'),
-('U005', '2026-09-01', '2026-11-30', 450, 'Expired', 'DN005', 'B003'),
+('U005', '2026-09-01', '2026-10-13', 450, 'Expired', 'DN005', 'B003'),
 ('U006', '2026-12-05', '2027-01-16', 450, 'Issued', 'DN006', 'B001'),
 ('U007', '2026-12-07', '2027-01-18', 450, 'Reserved', 'DN007', 'B002'),
 ('U008', '2026-12-09', '2027-01-20', 450, 'Available', 'DN008', 'B003');

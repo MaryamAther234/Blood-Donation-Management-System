@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
+const { rejectNotOneOf, BLOOD_GROUPS } = require('../utils/validate');
 
 // 1. Donors With Donation History
 router.get('/donors-with-history', (req, res) => {
@@ -59,6 +60,8 @@ router.get('/available-blood', (req, res) => {
             WHERE D.Blood_Group = ?
         )
     `;
+
+    if (rejectNotOneOf(res, 'bloodGroup', bloodGroup, BLOOD_GROUPS)) return;
 
     db.query(sql, [bloodGroup], (err, result) => {
         if (err) return sendDbError(res, err);

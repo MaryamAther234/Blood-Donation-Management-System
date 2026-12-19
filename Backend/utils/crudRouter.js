@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/db');
 const sendDbError = require('./dbError');
+const { rejectInvalid } = require('./validate');
 
 // Empty text boxes arrive as "" - store them as NULL so optional columns
 // stay empty and required columns are rejected by the NOT NULL rule.
@@ -85,6 +86,9 @@ function createCrudRouter(table, primaryKeys, columns) {
             });
         }
 
+        // format rules of this table (names, phones, dates, quantities...)
+        if (rejectInvalid(res, table, body)) return;
+
         const values = columns.map(column => clean(body[column]));
 
         const sql = `
@@ -119,6 +123,8 @@ function createCrudRouter(table, primaryKeys, columns) {
                     message: `Nothing to update. Send at least one of: ${updateColumns.join(', ')}`
                 });
             }
+
+            if (rejectInvalid(res, table, body)) return;
 
             const values = sentColumns.map(column => clean(body[column]));
 

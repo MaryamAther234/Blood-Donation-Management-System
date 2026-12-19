@@ -99,3 +99,29 @@ Files: `Backend/routes/userRoutes.js` (register + login), `Backend/middleware/au
 Log in as manager, then `POST /api/users/register` (with the manager token)
 `{"Username":"nurse2@bloodbank.local","Password":"Password123","Role":"nurse","Staff_ID":"S004"}`.
 The `Role` must be one of `manager`, `nurse`, `lab_technician`, `reception` and must match the staff member's role in the `Staff` table.
+
+## 8. Input constraints (what every module accepts)
+All rules are in **one file: `Backend/utils/validate.js`** (table `tableRules`), so they are easy to read and change.
+The frontend forms use the same rules (`Frontend/src/constants/fieldRules.js`) to show the message before saving,
+but the backend is the real guard: it rejects bad data from any source, such as Thunder Client. Every rejection is a **400** with a clear message.
+
+| Kind of value | Rule | Used for |
+|---|---|---|
+| Person name | letters, spaces and `. ' -` only; 2-100 chars; **no digits or symbols** | Donor, Recipient, Staff `Name` |
+| Place / short text | must contain letters (digits allowed, not only digits); 2-100 chars | Hospital name, Blood bank name, test type, qualification, specialty, department, reference document, role detail |
+| Address | letters required; 5-200 chars; no unusual symbols | Hospital, Blood bank |
+| Phone | digits only, optional `+` first, spaces/`-` allowed; 7-20 chars | Recipient, Hospital, Blood bank, Donor phone, Staff phone |
+| IDs | letters, digits, `-`, `_`; no spaces; max 10 (Volunteer ID max 20) | every `*_ID` column |
+| Choice lists | must be one of the allowed values | Gender, Blood group, Staff role, Unit status, Request status, Test result |
+| Donor date of birth | real date, not in the future, donor aged 18-65 | Donor |
+| Past dates | real date, not in the future | donation, collection, request, test, transfusion dates |
+| Quantities | positive number, max 2 decimals, in range: donation and unit volume 50-1000 ml, request 50-10000 ml, transfused 10-1000 ml | Donation, Blood unit, Blood request, Transfusion unit |
+| Two fields together | expiry date after collection date; a staff member cannot supervise themselves | Blood unit, Staff |
+| Username | 3-50 chars, no spaces | login accounts |
+| Password | the SQL procedure `sp_ValidatePasswordStrength` (8+ chars, upper, lower, digit, special) | register, onboard, change password |
+| Spaces | spaces at the start/end of text are removed before saving (never for passwords) | all text fields |
+
+If a value passes these checks, the database rules (NOT NULL, CHECK, FOREIGN KEY, UNIQUE) still apply as a second layer.
+Test result values: the sample data uses `Passed` / `Failed`, the older frontend list used `Positive`, `Negative`, ...
+so the backend and the form accept all of them.
+Run `node tests/apiTest.js` to check all of this automatically (about 300 checks).

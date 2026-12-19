@@ -91,7 +91,7 @@ Header comment historically said “6 procedures”; the project now includes a 
 
 #### `Recipient`
 - **PK:** `Recipient_ID`
-- **Columns:** Name, Phone, Blood_Group (+ CHECK on blood group)
+- **Columns:** Name, Phone, Blood_Group (+ CHECK on blood group; `chk_recipient_phone`: Phone REGEXP '^0[0-9]{10}$', i.e. 11 digits starting with 0)
 - **Connected to:** `Blood_Request`
 
 #### `Hospital`
@@ -108,7 +108,8 @@ Header comment historically said “6 procedures”; the project now includes a 
 #### `Blood_Unit`
 - **PK:** `Unit_ID`
 - **Columns:** Collection_Date, Expiry_Date, Volume_ml, Status, Donation_ID, Bank_ID
-- **CHECK:** Expiry > Collection; Volume > 0; Status ∈ {Available, Reserved, Issued, Expired, Discarded}
+- **CHECK:** Expiry > Collection; `chk_unit_shelf_life` Expiry ≤ Collection + 42 days; `chk_unit_volume` Volume > 0 and a multiple of 450 ml; Status ∈ {Available, Reserved, Issued, Expired, Discarded}
+- **No Blood_Group column (3NF):** the group comes from Donation → Donor. The Add/Edit unit form asks for it only as a check; the API rejects it if it differs from the donor's group.
 - **Why:** Inventory bag/unit tracked through lifecycle.
 - **Important design point:** Blood group is **not** stored on the unit; it is derived by joining  
   `Blood_Unit → Donation → Donor`. Procedures/views do this join for you.
