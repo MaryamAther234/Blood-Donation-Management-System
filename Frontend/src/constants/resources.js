@@ -264,7 +264,7 @@ export const testsResource = {
   filter: {
     key: 'Result',
     label: 'Result',
-    options: ['Positive', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
+    options: ['Passed', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
   },
   addLabel: 'Add test',
   columns: [
@@ -283,7 +283,7 @@ export const testsResource = {
       name: 'Result',
       label: 'Result',
       type: 'select',
-      options: ['Positive', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
+      options: ['passed', 'Negative', 'Pending', 'Reactive', 'Non-Reactive'],
       required: true,
     },
     { name: 'Unit_ID', label: 'Unit ID', type: 'text', required: true, maxLength: 10 },
