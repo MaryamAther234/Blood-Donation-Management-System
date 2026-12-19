@@ -47,7 +47,54 @@ export function validatePassword(password = '') {
   return failed ? PASSWORD_ERROR_BY_ID[failed.id] : ''
 }
 
-export function validateField(field, rawValue) {
+/** Today as YYYY-MM-DD in the user's own time zone */
+export function todayText() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+/** 'YYYY-MM-DD' + n days (calendar arithmetic, no time-zone drift) */
+export function addDays(text, days) {
+  const [year, month, day] = text.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
+/** 'YYYY-MM-DD' + n years */
+export function addYears(text, years) {
+  const [year, month, day] = text.split('-').map(Number)
+  return new Date(Date.UTC(year + years, month - 1, day)).toISOString().slice(0, 10)
+}
+
+/** YYYY-MM-DD and a real calendar date (rejects 2000-13-45 and 2023-02-30) */
+export function isRealDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  )
+}
+
+function ageFromDate(value) {
+  const [year, month, day] = value.split('-').map(Number)
+  const now = new Date()
+  let age = now.getFullYear() - year
+  const hadBirthday =
+    now.getMonth() + 1 > month || (now.getMonth() + 1 === month && now.getDate() >= day)
+  if (!hadBirthday) age -= 1
+  return age
+}
+
+/**
+ * field.range(values) -> { min, max } gives the allowed dates (also used as the
+ * date picker's min/max). It gets all form values, so Expiry can depend on
+ * Collection Date.
+ */
+export function validateField(field, rawValue, values = {}) {
   const value = rawValue == null ? '' : String(rawValue)
   const trimmed = value.trim()
 
@@ -77,11 +124,37 @@ export function validateField(field, rawValue) {
     if (Number(value) < 0) {
       return `${field.label} cannot be negative.`
     }
+    if (field.min !== undefined && Number(value) < field.min) {
+      return `${field.label} must be at least ${field.min}.`
+    }
+    if (field.max !== undefined && Number(value) > field.max) {
+      return `${field.label} must be at most ${field.max}.`
+    }
+    if (field.multipleOf && Number(value) % field.multipleOf !== 0) {
+      return `${field.label} must be a multiple of ${field.multipleOf}.`
+    }
   }
 
   if (field.type === 'date' && value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (!isRealDate(value)) {
       return `${field.label} must be a valid date.`
+    }
+    if (field.notFuture && value > todayText()) {
+      return `${field.label} cannot be in the future.`
+    }
+    if (field.age) {
+      const age = ageFromDate(value)
+      if (age < field.age.min || age > field.age.max) {
+        return `Donor must be between ${field.age.min} and ${field.age.max} years old.`
+      }
+    }
+    if (field.range) {
+      const { min, max } = field.range(values)
+      if ((min && value < min) || (max && value > max)) {
+        return field.rangeMessage
+          ? field.rangeMessage(min, max, values)
+          : `${field.label} must be between ${min} and ${max}.`
+      }
     }
   }
 
@@ -102,7 +175,7 @@ export function validateField(field, rawValue) {
 export function validateFormValues(fields, values) {
   const errors = {}
   fields.forEach((field) => {
-    const message = validateField(field, values[field.name])
+    const message = validateField(field, values[field.name], values)
     if (message) errors[field.name] = message
   })
   return errors

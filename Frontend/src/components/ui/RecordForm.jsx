@@ -64,18 +64,33 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
     })
   }
 
-  const handleChange = (field, value) => {
-    const nextValues = { ...values, [field.name]: value }
+  const handleChange = (field, rawValue) => {
+    // e.g. phone boxes: drop anything that is not a digit while typing
+    const value = field.digitsOnly ? rawValue.replace(/\D/g, '') : rawValue
+    let nextValues = { ...values, [field.name]: value }
+
+    // e.g. Collection Date fills in Expiry Date (collection + 42 days)
+    if (field.fill) {
+      const extra = field.fill(nextValues, values)
+      if (extra) nextValues = { ...nextValues, ...extra }
+    }
+
     setValues(nextValues)
     if (formError) setFormError('')
-    if (touched[field.name] || attempted) {
-      setFieldError(field.name, validateField(field, value))
-    }
+
+    // re-check this field and the fields that depend on it (Expiry -> Collection)
+    visibleFields
+      .filter((f) => f.name === field.name || f.dependsOn?.includes(field.name))
+      .forEach((f) => {
+        if (touched[f.name] || attempted) {
+          setFieldError(f.name, validateField(f, nextValues[f.name], nextValues))
+        }
+      })
   }
 
   const handleBlur = (field) => {
     setTouched((current) => ({ ...current, [field.name]: true }))
-    setFieldError(field.name, validateField(field, values[field.name]))
+    setFieldError(field.name, validateField(field, values[field.name], values))
   }
 
   const handleSubmit = async (event) => {
@@ -124,6 +139,8 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
           const isPassword = field.type === 'password' || field.validate === 'password'
           const controlId = `field-${field.name}`
           const errorId = `${controlId}-error`
+          // date pickers only offer allowed dates (no year 5555)
+          const range = field.type === 'date' && field.range ? field.range(values) : null
 
           return (
             <div
@@ -168,6 +185,11 @@ function RecordForm({ fields, mode, initialValues, onSubmit, onCancel, submitLab
                   onBlur={() => handleBlur(field)}
                   required={field.required}
                   maxLength={field.maxLength}
+                  min={range ? range.min : field.min}
+                  max={range ? range.max : field.max}
+                  step={field.step}
+                  inputMode={field.inputMode}
+                  placeholder={field.placeholder}
                   aria-invalid={invalid}
                   aria-describedby={invalid ? errorId : undefined}
                   autoComplete={isPassword ? 'new-password' : undefined}

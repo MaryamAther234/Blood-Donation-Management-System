@@ -24,3 +24,14 @@ export const REQUEST_STATUSES = [
   'Fulfilled',
   'Cancelled',
 ]
+
+// Blood test results. "Passed" and "Failed" are used by the sample data.
+export const TEST_RESULTS = [
+  'Passed',
+  'Failed',
+  'Pending',
+  'Positive',
+  'Negative',
+  'Reactive',
+  'Non-Reactive',
+]

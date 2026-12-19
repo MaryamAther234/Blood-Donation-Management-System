@@ -3,12 +3,17 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
-const { rejectMissing, isValidDate } = require('../utils/validate');
+const { rejectMissing, isValidDate, rejectNotOneOf, BLOOD_GROUPS, UNIT_STATUSES } = require('../utils/validate');
 router.get('/test', (req, res) => {
     res.send('Procedure routes are working!');
 });
 router.get('/search-donors', (req, res) => {
     const { bloodGroup, name } = req.query;
+
+    if (rejectNotOneOf(res, 'bloodGroup', bloodGroup, BLOOD_GROUPS)) return;
+    if (name && String(name).length > 100) {
+        return res.status(400).json({ message: 'name search text is too long (max 100 characters).' });
+    }
 
     db.query(
         'CALL sp_SearchDonors(?, ?)',
@@ -25,6 +30,9 @@ router.get('/search-donors', (req, res) => {
 
 router.get('/blood-inventory', (req, res) => {
     const { bloodGroup, status, bankId } = req.query;
+
+    if (rejectNotOneOf(res, 'bloodGroup', bloodGroup, BLOOD_GROUPS)) return;
+    if (rejectNotOneOf(res, 'status', status, UNIT_STATUSES)) return;
 
     db.query(
         'CALL sp_GetBloodInventory(?, ?, ?)',

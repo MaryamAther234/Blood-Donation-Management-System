@@ -5,7 +5,7 @@ const router = express.Router();
 console.log('Blood Bank Routes File Loaded');
 const db = require('../config/db');
 const sendDbError = require('../utils/dbError');
-const { rejectMissing, isValidDate } = require('../utils/validate');
+const { rejectMissing, rejectInvalid, isValidDate } = require('../utils/validate');
 
 // 1. Display Blood Banks
 router.get('/', (req, res) => {
@@ -40,6 +40,7 @@ router.post('/', (req, res) => {
     const { Bank_ID, Name, Address, Phone } = req.body || {};
 
     if (rejectMissing(res, req.body, ['Bank_ID', 'Name', 'Address', 'Phone'])) return;
+    if (rejectInvalid(res, 'Blood_Bank', req.body)) return;
 
     const sql = `
         INSERT INTO Blood_Bank
@@ -61,6 +62,7 @@ router.put('/:id', (req, res) => {
     const { Name, Address, Phone } = req.body || {};
 
     if (rejectMissing(res, req.body, ['Name', 'Address', 'Phone'])) return;
+    if (rejectInvalid(res, 'Blood_Bank', req.body)) return;
 
     const sql = `
         UPDATE Blood_Bank
